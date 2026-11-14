@@ -12,3 +12,7 @@
 
 # Yarn's machine-specific install cache
 **/.yarn/install-state.gz
+
+# Local worktrees and subagent scratch
+.worktrees/
+.superpowers/
