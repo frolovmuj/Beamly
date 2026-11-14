@@ -8,11 +8,11 @@ import { meetingStageStore } from '@shared/meeting/meeting-stage-store';
 import { Button, buttonVariants } from '@shared/ui/Button';
 
 export const Header = observer(() => {
+  const logoutMutation = useLogoutMutation();
+
   if (meetingStageStore.open) {
     return null;
   }
-
-  const logoutMutation = useLogoutMutation();
   const label = authStore.user?.name || authStore.user?.email;
 
   return (
