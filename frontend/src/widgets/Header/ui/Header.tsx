@@ -4,9 +4,14 @@ import { observer } from 'mobx-react-lite';
 
 import { useLogoutMutation } from '@shared/auth/auth-queries';
 import { authStore } from '@shared/auth/auth-store';
+import { meetingStageStore } from '@shared/meeting/meeting-stage-store';
 import { Button, buttonVariants } from '@shared/ui/Button';
 
 export const Header = observer(() => {
+  if (meetingStageStore.open) {
+    return null;
+  }
+
   const logoutMutation = useLogoutMutation();
   const label = authStore.user?.name || authStore.user?.email;
 
