@@ -7,6 +7,7 @@
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
+    "test": "vitest run",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "shadcn": "node ./scripts/shadcn.mjs"
   },
@@ -49,6 +50,7 @@
     "steiger": "^0.6.0",
     "tailwindcss": "^4",
     "typescript": "^6",
-    "vite": "^8"
+    "vite": "^8",
+    "vitest": "5.1.0"
   }
 }
