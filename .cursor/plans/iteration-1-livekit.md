@@ -26,8 +26,7 @@ Record this, and the room rules below, in `docs/decisions.md`. Fill the Tech sta
 - LiveKit closes an empty room after `emptyTimeout` of 5 minutes. The same link can open a new LiveKit room within the 3 days. Chat from the previous session is gone.
 - At most 8 participants. Reconnecting an identity that is already in the room does not take a new seat.
 - The creator can mute another participant's microphone and remove them. Everyone else is equal. The client token has no `roomAdmin` grant. Mute and remove run on the server with the LiveKit secret, and only when the JWT user is `hostId`.
-- A screen share takes the main area immediately. If several shares are active, the most recently published one is main. When sharing stops, the main tile falls back to speaker selection.
-- `selectMainSpeaker` holds the previous camera tile for 1.2 seconds before switching to a new loudest speaker. Silence does not clear the last main tile. Screen share bypasses the hold.
+- One layout: the main tile and a right-hand column. No layout switch. Center priority is screen share, then voice, then an enabled camera, then earliest join. The newest share is main immediately, even while someone is speaking. Older shares are not cards. A new loudest speaker becomes main only after staying loudest for 1.2 seconds. Silence does not clear the current camera tile. Detail: [docs/specs/2026-11-14-meeting-room-design.md](../../docs/specs/2026-11-14-meeting-room-design.md).
 - Chat uses `useChat` from `@livekit/components-react` (LiveKit text channel). Do not write messages to Postgres.
 - Browsers for this iteration: current desktop Chrome, Edge, Firefox, and Safari.
 

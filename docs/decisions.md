@@ -1,5 +1,19 @@
 # Decisions
 
+## 2026-11-14 — Meeting room stage
+
+**Decision.** The connected room is a full-screen stage on `/m/:id`. The site header is hidden while that stage is mounted. Pre-join cards stay under the header. The home aurora stays burgundy.
+
+The stage background is a small WebGL fragment shader: dark metal folds, a silver highlight, and a faint iridescent edge, drifting over about half a minute. `prefers-reduced-motion` keeps a single frame. If WebGL is unavailable, the background is a static silver gradient. Tiles and the control pill are liquid glass (`backdrop-filter`). Camera video fills a rounded tile. A screen share is fitted whole inside its tile. There is no layout switch and no LiveKit grid.
+
+Center priority is share, then voice, then camera, then join order. The newest screen share is the center immediately, even while someone is speaking. Older shares are not shown as cards. With no share, a new loudest speaker takes the center only after staying loudest for 1.2 seconds. Voice wins over an enabled camera, so a speaker with the camera off can be the center. Silence does not replace the current center. An enabled camera, and then earliest join, is used when the center seat is empty. The camera decision keeps updating during a share. This refines the client tile rules in the 2026-11-12 LiveKit rooms decision.
+
+Copy confirmation uses the existing `sonner` dependency. The app mounts its toaster above the stage.
+
+**Why.** The room should look like the liquid-metal references without a video asset or a graphics library. The home aurora cannot draw those folds. Share stays in front of speech so a presentation is not covered by the person talking. The 1.2 second wait stops the center from flickering when two people trade the loudest spot.
+
+**Alternatives.** Layered CSS gradients would not match the folds. A looping video would match the stills and would add a heavy asset. Reusing the aurora renderer would keep the burgundy home look inside the call.
+
 ## 2026-11-12 — LiveKit rooms
 
 **Decision.** Meetings run on LiveKit Cloud. Only a signed-in user can create one. Anyone with the link can join: a signed-in user under their account name, a guest after a display name of 1–40 characters. The link is `{FRONTEND_URL}/m/{id}`, where `id` is 128 random bits encoded as base64url.
@@ -10,7 +24,7 @@ At most 8 participants. Issuing a token for an identity that is already in the r
 
 Creating a meeting is limited to 10 rooms per hour per user. Issuing a token is limited to 30 requests per minute per IP. `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` stay in `backend/.env`. The browser receives `LIVEKIT_URL` and the token.
 
-A screen share takes the main area as soon as it is published. If several shares are active, the newest one is main. When sharing stops, the main tile returns to speaker selection. Speaker selection keeps the previous camera tile for 1.2 seconds. Silence does not clear it. Those client rules are implemented in later specs.
+A screen share takes the main area as soon as it is published. If several shares are active, the newest one is main. When sharing stops, the main tile returns to speaker selection. Speaker selection keeps the previous camera tile for 1.2 seconds. Silence does not clear it. The 2026-11-14 meeting room decision refines this client rule. Those client rules are implemented in later specs.
 
 `Meeting.hostId` stores the creator's user id. It is not a foreign key. Prisma Next 8.0.0-rc.11 emits a to-one relation whose TypeScript contract omits `nullable`, and `tsc` then rejects the client.
 

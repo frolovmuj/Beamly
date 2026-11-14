@@ -10,10 +10,14 @@ Stop when this spec is ready. Do not commit it, and do not start the next spec, 
 
 Dependencies: `livekit-client`, `@livekit/components-react`. Build the layout here. Do not use LiveKit's stock grid.
 
+## Design
+
+Appearance, tile priority, controls, and failures: [2026-11-14-meeting-room-design.md](2026-11-14-meeting-room-design.md).
+
 ## Work
 
-- One main tile and a side panel. Pure function `selectMainSpeaker`, tested with Vitest (the frontend has no test runner yet): a screen share takes the center immediately, and the newest share wins when several are active; a new loudest speaker replaces the previous one only after 1.2 seconds; silence does not clear the last tile.
-- Bottom bar: copy link, microphone, camera, screen share, leave. A chevron beside microphone and camera opens `MediaDeviceMenu`. Draw the chat button. The chat panel itself is [06](06-chat.md).
+- One main tile and a right-hand column. No layout switch. Pure function `selectMainSpeaker`, tested with Vitest (the frontend has no test runner yet). Priority is screen share, then voice, then an enabled camera, then earliest join, as in the design.
+- Bottom capsule: copy link (Sonner toast), microphone, camera, screen share, leave. A chevron beside microphone and camera opens `MediaDeviceMenu`. Draw the chat button. The chat panel itself is [06](06-chat.md).
 
 ## Done
 
