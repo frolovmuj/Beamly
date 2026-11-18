@@ -8,6 +8,7 @@ import {
 } from 'react-router';
 
 import { QueryClientProvider } from '@tanstack/react-query';
+import { Toaster } from 'sonner';
 
 import { Header } from '@widgets/Header';
 
@@ -41,6 +42,7 @@ export default function App() {
       <AuthLoader />
       <Header />
       <Outlet />
+      <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>
   );
 }
