@@ -141,11 +141,18 @@ export function startLiquidMetal(canvas: HTMLCanvasElement): (() => void) | null
     }
 
     draw(ms / 1000);
+
+    if (stopped || document.hidden) {
+      return;
+    }
+
     frame = window.requestAnimationFrame(loop);
   };
 
-  const onShow = () => {
-    if (!stopped && document.visibilityState === 'visible' && !reduced) {
+  const onVisibility = () => {
+    window.cancelAnimationFrame(frame);
+
+    if (!stopped && !reduced && document.visibilityState === 'visible') {
       frame = window.requestAnimationFrame(loop);
     }
   };
@@ -165,14 +172,14 @@ export function startLiquidMetal(canvas: HTMLCanvasElement): (() => void) | null
 
   const observer = new ResizeObserver(() => draw(reduced ? 0 : performance.now() / 1000));
   observer.observe(canvas);
-  document.addEventListener('visibilitychange', onShow);
+  document.addEventListener('visibilitychange', onVisibility);
   canvas.addEventListener('webglcontextlost', onLost);
 
   return () => {
     stopped = true;
     window.cancelAnimationFrame(frame);
     observer.disconnect();
-    document.removeEventListener('visibilitychange', onShow);
+    document.removeEventListener('visibilitychange', onVisibility);
     canvas.removeEventListener('webglcontextlost', onLost);
   };
 }
