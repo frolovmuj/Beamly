@@ -48,7 +48,12 @@ export function ControlCapsule({ onLeave }: { onLeave: () => void }) {
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center">
-      <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/30 bg-white/10 px-2 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl">
+      <div className="pointer-events-auto relative flex items-center">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-full border border-white/30 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl"
+        />
+        <div className="relative flex items-center gap-1 px-2 py-2">
         <button type="button" className={iconButton} aria-label="Скопировать ссылку" onClick={() => void copyLink()}>
           <Link2 className="size-4" />
         </button>
@@ -96,6 +101,7 @@ export function ControlCapsule({ onLeave }: { onLeave: () => void }) {
         >
           <PhoneOff className="size-4" />
         </button>
+        </div>
       </div>
     </div>
   );
