@@ -21,6 +21,8 @@ import {
 } from '@shared/ui/Card';
 import { Input } from '@shared/ui/Input';
 
+import { MeetingRoom } from './MeetingRoom';
+
 const failureCopy: Record<
   Exclude<MeetingJoinFailure, 'name'>,
   { title: string; message: string }
@@ -43,6 +45,7 @@ export const MeetingPage = observer(() => {
   const { id = '' } = useParams();
   const [displayName, setDisplayName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
+  const [connectionFailed, setConnectionFailed] = useState(false);
   const requestedId = useRef<string | null>(null);
   const tokenMutation = useMutation({
     mutationFn: (input: { meetingId: string; displayName?: string }) =>
@@ -57,6 +60,10 @@ export const MeetingPage = observer(() => {
     requestedId.current = id;
     tokenMutation.mutate({ meetingId: id });
   }, [authStore.status, id]);
+
+  useEffect(() => {
+    setConnectionFailed(false);
+  }, [id]);
 
   const sameMeeting = tokenMutation.variables?.meetingId === id;
   const failure =
@@ -94,8 +101,35 @@ export const MeetingPage = observer(() => {
     );
   }
 
-  if (sameMeeting && tokenMutation.isSuccess) {
-    return <MeetingNotice title="Встреча" message="Токен получен." />;
+  if (connectionFailed) {
+    return (
+      <MeetingNotice title={failureCopy.other.title} message={failureCopy.other.message}>
+        <Button
+          type="button"
+          onClick={() => {
+            requestToken(
+              authStore.status === 'authenticated' ? undefined : displayName.trim() || undefined,
+            );
+            setConnectionFailed(false);
+          }}
+        >
+          Попробовать снова
+        </Button>
+        <Link to="/" className={buttonVariants({ variant: 'outline' })}>
+          На главную
+        </Link>
+      </MeetingNotice>
+    );
+  }
+
+  if (sameMeeting && tokenMutation.isSuccess && tokenMutation.data) {
+    return (
+      <MeetingRoom
+        token={tokenMutation.data.token}
+        livekitUrl={tokenMutation.data.livekitUrl}
+        onFatal={() => setConnectionFailed(true)}
+      />
+    );
   }
 
   if (authStore.status === 'authenticated' && !failure) {
