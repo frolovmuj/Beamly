@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useNavigate } from 'react-router';
 
@@ -6,6 +6,7 @@ import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react';
 
 import { meetingStageStore } from '@shared/meeting/meeting-stage-store';
 
+import { ChatPanel } from './ChatPanel';
 import { ControlCapsule } from './ControlCapsule';
 import { LiquidMetalBackground } from './LiquidMetalBackground';
 import { RoomStage } from './RoomStage';
@@ -15,12 +16,22 @@ import './meeting-room.css';
 
 function RoomBody({ onLeave }: { onLeave: () => void }) {
   const { selection, participants, tracks } = useSpeakerSelection();
+  const [chatOpen, setChatOpen] = useState(false);
 
   return (
     <>
       <RoomAudioRenderer />
-      <RoomStage selection={selection} participants={participants} tracks={tracks} />
-      <ControlCapsule onLeave={onLeave} />
+      <div className="flex min-h-0 flex-1">
+        <div className="relative flex min-w-0 flex-1 flex-col">
+          <RoomStage selection={selection} participants={participants} tracks={tracks} />
+          <ControlCapsule
+            onLeave={onLeave}
+            chatOpen={chatOpen}
+            onToggleChat={() => setChatOpen((open) => !open)}
+          />
+        </div>
+        <ChatPanel open={chatOpen} />
+      </div>
     </>
   );
 }

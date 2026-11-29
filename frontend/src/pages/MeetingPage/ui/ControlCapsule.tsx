@@ -15,7 +15,15 @@ import { toast } from 'sonner';
 const iconButton =
   'inline-flex size-10 items-center justify-center rounded-full text-white hover:bg-white/15';
 
-export function ControlCapsule({ onLeave }: { onLeave: () => void }) {
+export function ControlCapsule({
+  onLeave,
+  chatOpen,
+  onToggleChat,
+}: {
+  onLeave: () => void;
+  chatOpen: boolean;
+  onToggleChat: () => void;
+}) {
   const room = useRoomContext();
   const { localParticipant, isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled } =
     useLocalParticipant();
@@ -90,7 +98,15 @@ export function ControlCapsule({ onLeave }: { onLeave: () => void }) {
         >
           <MonitorUp className="size-4" />
         </button>
-        <button type="button" className={iconButton} aria-label="Чат">
+        <button
+          type="button"
+          className={chatOpen ? `${iconButton} bg-white/15` : iconButton}
+          aria-label="Чат"
+          aria-controls="meeting-chat"
+          aria-pressed={chatOpen}
+          aria-expanded={chatOpen}
+          onClick={onToggleChat}
+        >
           <MessageSquare className="size-4" />
         </button>
         <button

@@ -1,6 +1,6 @@
 # 05. Meeting room
 
-Status: not started. One commit. Depends on [04](04-home-and-join.md). Do not start [06](06-chat.md) until this passes typecheck, lint, and the Vitest below, and the manual check is done.
+Status: done. One commit. Depends on [04](04-home-and-join.md).
 
 Plan: [.cursor/plans/iteration-1-livekit.md](../../.cursor/plans/iteration-1-livekit.md).
 
