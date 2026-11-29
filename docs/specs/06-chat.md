@@ -15,7 +15,7 @@ Stop when this spec is ready. Do not commit it, and do not start the next spec, 
 
 ## Attachments (2026-11-26)
 
-Status: implemented; automated checks passed, live two-browser verification pending.
+Status: implemented; automated checks passed; live two-browser verification confirmed by the user on 2026-11-30.
 
 Plan: [.cursor/plans/2026-11-26-chat-attachments.md](../../.cursor/plans/2026-11-26-chat-attachments.md).
 
