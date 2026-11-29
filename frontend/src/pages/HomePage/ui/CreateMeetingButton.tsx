@@ -8,7 +8,6 @@ import { observer } from 'mobx-react-lite';
 import { ApiError } from '@shared/api/client';
 import { createMeeting } from '@shared/api/meetings';
 import { authStore } from '@shared/auth/auth-store';
-import { Button } from '@shared/ui/Button';
 
 export const CreateMeetingButton = observer(() => {
   const navigate = useNavigate();
@@ -43,17 +42,31 @@ export const CreateMeetingButton = observer(() => {
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <Button
+      <button
         type="button"
-        size="lg"
-        className="w-fit"
+        className="cta animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-700 ease-out delay-150 motion-reduce:animate-none"
         disabled={waitingForSession || createMutation.isPending}
         onClick={() => {
           void onClick();
         }}
       >
-        {createMutation.isPending ? 'Создаём…' : 'Создать встречу'}
-      </Button>
+        <span>
+          {createMutation.isPending ? 'Создаём…' : 'Создать встречу'}
+        </span>
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </button>
       {error ? <p className="text-sm text-red-300">{error}</p> : null}
     </div>
   );

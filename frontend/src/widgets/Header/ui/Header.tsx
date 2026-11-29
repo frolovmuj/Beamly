@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 import { observer } from 'mobx-react-lite';
 
@@ -8,6 +8,11 @@ import { Button, buttonVariants } from '@shared/ui/Button';
 
 export const Header = observer(() => {
   const logoutMutation = useLogoutMutation();
+  const location = useLocation();
+
+  if (location.pathname === '/') {
+    return null;
+  }
   const label = authStore.user?.name || authStore.user?.email;
 
   return (
