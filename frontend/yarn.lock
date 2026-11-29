@@ -792,6 +792,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource-variable/fredoka@npm:^5.3.0":
+  version: 5.3.0
+  resolution: "@fontsource-variable/fredoka@npm:5.3.0"
+  checksum: 10c0/8136035b6805d05fe887865fa9e131ce1188e14d0612f852f5e55ca659d314be85322bef8760986efa282850231b49879a130bae325465d4e6f4fd32d82de0f0
+  languageName: node
+  linkType: hard
+
 "@fontsource-variable/geist-mono@npm:^5.3.0":
   version: 5.3.0
   resolution: "@fontsource-variable/geist-mono@npm:5.3.0"
@@ -803,6 +810,13 @@ __metadata:
   version: 5.3.0
   resolution: "@fontsource-variable/inter@npm:5.3.0"
   checksum: 10c0/46fbe41e8482a718f99634c8254346c6081d615415059be12e177224c903d688199125967825e75d4b8122668fd83f70880e11d4e02d08c20b503c65fe2a96d1
+  languageName: node
+  linkType: hard
+
+"@fontsource-variable/unbounded@npm:^5.3.0":
+  version: 5.3.0
+  resolution: "@fontsource-variable/unbounded@npm:5.3.0"
+  checksum: 10c0/81571c2a37fc48ab587e66bbc0aaca35d815a80b6e6c55e91fc0a5202af91cd44b8c7b0d2c4181a0836fa7b876b04eabffc757af7e50ff1fbb076bab32848984
   languageName: node
   linkType: hard
 
@@ -1102,6 +1116,28 @@ __metadata:
   version: 0.148.0
   resolution: "@oxc-project/types@npm:0.148.0"
   checksum: 10c0/23700196086ec996dcaf8cb494d0d378257a4f6f8ac4dfa0ee732bdf9a8a519da535cb33c8654ee6ea771872ae5801f9963c9d402767a4d13c2fa128cf7c42d2
+  languageName: node
+  linkType: hard
+
+"@paper-design/shaders-react@npm:^0.0.82":
+  version: 0.0.82
+  resolution: "@paper-design/shaders-react@npm:0.0.82"
+  dependencies:
+    "@paper-design/shaders": "npm:0.0.82"
+  peerDependencies:
+    "@types/react": ^18 || ^19
+    react: ^18 || ^19
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/827f70b413a8d33f216b327417389f8957f4f5f1d398e0294e0e11bfca9f43da24ffeadd72b5d6c55a62e1d693303a3f142a9d881322e7a3a8c66da3f7867a46
+  languageName: node
+  linkType: hard
+
+"@paper-design/shaders@npm:0.0.82":
+  version: 0.0.82
+  resolution: "@paper-design/shaders@npm:0.0.82"
+  checksum: 10c0/2af4145ab90878b620d50e42c45baef7093ca9604275a3c6f805166409715e85c9fd991d4a78e9d84e4f0fff8ce94868fdad1ebc97a0d4180ff4023232545fd3
   languageName: node
   linkType: hard
 
@@ -3413,9 +3449,12 @@ __metadata:
     "@base-ui/react": "npm:^1.8.0"
     "@feature-sliced/eslint-config": "npm:^0.1.1"
     "@feature-sliced/steiger-plugin": "npm:^0.7.0"
+    "@fontsource-variable/fredoka": "npm:^5.3.0"
     "@fontsource-variable/geist-mono": "npm:^5.3.0"
     "@fontsource-variable/inter": "npm:^5.3.0"
+    "@fontsource-variable/unbounded": "npm:^5.3.0"
     "@hookform/resolvers": "npm:^5.9.1"
+    "@paper-design/shaders-react": "npm:^0.0.82"
     "@react-router/dev": "npm:7.15.1"
     "@react-router/node": "npm:7.15.1"
     "@react-router/serve": "npm:7.15.1"

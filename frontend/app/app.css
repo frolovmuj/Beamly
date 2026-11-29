@@ -3,6 +3,8 @@
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/fredoka';
+@import '@fontsource-variable/unbounded';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -116,19 +118,39 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --animate-aurora-blob: aurora-blob 16s ease-in-out infinite alternate;
+  --font-fredoka: 'Fredoka Variable', 'Fredoka', system-ui, sans-serif;
+  --font-unbounded:
+    'Unbounded Variable', 'Unbounded', 'Fredoka Variable', system-ui, sans-serif;
 }
 
-@keyframes aurora-blob {
-  0% {
-    transform: translate3d(-6%, 8%, 0) scale(1.05);
-  }
-  50% {
-    transform: translate3d(8%, -10%, 0) scale(1.18);
-  }
-  100% {
-    transform: translate3d(-4%, 6%, 0) scale(1.08);
-  }
+.cta {
+  height: 52px;
+  padding: 0 26px 0 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #e6e6e6;
+  border: 0;
+  border-radius: 999px;
+  color: #0a0a0a;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cta:hover {
+  background: #ffffff;
+}
+
+.cta:focus-visible {
+  outline: 2px solid #e6e6e6;
+  outline-offset: 3px;
+}
+
+.cta:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 @layer base {
@@ -144,11 +166,5 @@
   }
   html {
     @apply font-sans;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-aurora-blob {
-    animation: none;
   }
 }
