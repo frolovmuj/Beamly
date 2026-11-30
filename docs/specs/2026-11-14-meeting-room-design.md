@@ -2,6 +2,16 @@
 
 Date: 2026-11-14. Slice: [05-meeting-room.md](05-meeting-room.md).
 
+> **Superseded in part (2026-11-30).** The background, tile chrome, capsule
+> placement and chat styling below are superseded by the "Beamly — Call"
+> redesign ([.cursor/plans/2026-11-30-meeting-room-redesign.md](../../.cursor/plans/2026-11-30-meeting-room-redesign.md),
+> `docs/specs/05-meeting-room.md` redesign section, `docs/decisions.md`
+> 2026-11-30). `LiquidMetalBackground`/`LiquidMetalRenderer` are removed; the
+> stage uses `StageDotGrid` (Paper `DotGrid`); controls sit below the stage;
+> chat is a 344px dark card/drawer; side participants are a separate column.
+> **The speaker-selection rules (`selectMainSpeaker`, priorities, 1.2s wait,
+> side list, share handling) still apply unchanged.**
+
 The connected room is one full-screen stage. The active content takes the large area. Everyone else's camera card sits in a column on the right. There is no layout switch.
 
 ## What this slice includes

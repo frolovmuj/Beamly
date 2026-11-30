@@ -10,6 +10,7 @@ import { Button, buttonVariants } from '@shared/ui/Button';
 export const Header = observer(() => {
   const logoutMutation = useLogoutMutation();
   const location = useLocation();
+  const isMeetingPage = location.pathname.startsWith('/m/');
 
   if (
     location.pathname === '/' ||

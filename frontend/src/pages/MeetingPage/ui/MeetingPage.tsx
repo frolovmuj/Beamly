@@ -22,6 +22,7 @@ import {
 import { Input } from '@shared/ui/Input';
 
 import { MeetingRoom } from './MeetingRoom';
+import './guest-join.css';
 
 const failureCopy: Record<
   Exclude<MeetingJoinFailure, 'name'>,
@@ -46,19 +47,37 @@ export const MeetingPage = observer(() => {
   const [displayName, setDisplayName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
   const [connectionFailed, setConnectionFailed] = useState(false);
+  const [waitingForAuth, setWaitingForAuth] = useState(false);
   const requestedId = useRef<string | null>(null);
+  const pendingGuestName = useRef<string | null>(null);
   const tokenMutation = useMutation({
     mutationFn: (input: { meetingId: string; displayName?: string }) =>
       issueMeetingToken(input.meetingId, input.displayName),
   });
 
   useEffect(() => {
-    if (authStore.status !== 'authenticated' || !id || requestedId.current === id) {
+    if (!id || authStore.status === 'loading') {
       return;
     }
 
-    requestedId.current = id;
-    tokenMutation.mutate({ meetingId: id });
+    if (authStore.status === 'authenticated') {
+      pendingGuestName.current = null;
+      setWaitingForAuth(false);
+
+      if (requestedId.current !== id) {
+        requestedId.current = id;
+        tokenMutation.mutate({ meetingId: id });
+      }
+
+      return;
+    }
+
+    if (pendingGuestName.current !== null) {
+      const name = pendingGuestName.current;
+      pendingGuestName.current = null;
+      setWaitingForAuth(false);
+      tokenMutation.mutate({ meetingId: id, displayName: name });
+    }
   }, [authStore.status, id]);
 
   useEffect(() => {
@@ -84,19 +103,6 @@ export const MeetingPage = observer(() => {
       <MeetingNotice
         title={failureCopy.not_found.title}
         message={failureCopy.not_found.message}
-      />
-    );
-  }
-
-  if (authStore.status === 'loading' || (sameMeeting && tokenMutation.isPending)) {
-    return (
-      <MeetingNotice
-        title="Встреча"
-        message={
-          authStore.status === 'loading'
-            ? 'Проверяем сессию…'
-            : 'Получаем доступ к встрече…'
-        }
       />
     );
   }
@@ -173,17 +179,26 @@ export const MeetingPage = observer(() => {
     }
 
     setNameError(null);
-    requestToken(name);
+    if (authStore.status === 'loading') {
+      pendingGuestName.current = name;
+      setWaitingForAuth(true);
+      return;
+    }
+
+    setWaitingForAuth(false);
+    requestToken(authStore.status === 'authenticated' ? undefined : name);
   };
+
+  const isSubmitting = waitingForAuth || tokenMutation.isPending;
 
   return (
     <MeetingFrame>
-      <CardHeader>
+      <CardHeader className="guest-join-card__header">
         <CardTitle>Как вас представить</CardTitle>
         <CardDescription>Имя увидят остальные участники встречи.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="flex flex-col gap-3" onSubmit={onSubmit}>
+        <form className="guest-join-form" onSubmit={onSubmit}>
           <Input
             type="text"
             name="display-name"
@@ -191,19 +206,20 @@ export const MeetingPage = observer(() => {
             autoComplete="nickname"
             placeholder="Имя"
             aria-label="Имя"
-            className="h-10"
+            className="guest-join-form__input"
             onChange={(event) => {
               setDisplayName(event.target.value);
               setNameError(null);
             }}
           />
           {nameError || failure === 'name' ? (
-            <p className="text-sm text-red-300">
+            <p className="guest-join-form__error">
               {nameError ?? 'Введите имя от 1 до 40 символов'}
             </p>
           ) : null}
-          <Button type="submit" className="h-10 w-fit">
-            Войти
+          <Button type="submit" className="guest-join-form__submit" disabled={isSubmitting}>
+            {isSubmitting ? <span className="guest-join-form__spinner" aria-hidden="true" /> : null}
+            {isSubmitting ? 'Подключаемся…' : 'Войти'}
           </Button>
         </form>
       </CardContent>
@@ -235,8 +251,8 @@ function MeetingNotice({
 
 function MeetingFrame({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex w-full items-center justify-center p-6 md:p-10">
-      <Card className="w-full max-w-md">{children}</Card>
+    <main className="guest-join-page">
+      <Card className="guest-join-card">{children}</Card>
     </main>
   );
 }
