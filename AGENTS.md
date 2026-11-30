@@ -68,26 +68,27 @@ e2e: yarn --cwd backend test:e2e
 
 ## How we work
 
-**Plan before code.** For any non-trivial task:
-1. Read the relevant code and docs first.
-2. Ask clarifying questions about anything ambiguous.
-3. Produce a plan with file paths and wait for approval before implementing.
+## Orchestration
 
-**Specs and plans.** Feature specs live in `docs/specs/`, saved plans in `.cursor/plans/`. If code and spec disagree, stop and ask which one is right.
+### Roles
+- **Orchestrator (main session):** architecture, slicing, contracts, review, final verification, the only one who talks to the user (in Russian).
+- **Coder (a `worker` subagent):** implements one slice, writes its tests, runs its own checks, reports back. Makes no design decisions.
 
-**Small vertical slices.** One slice = one small, reviewable, committable unit with a clear "done" condition. Do not implement the whole plan in one go.
+### Rules
+1. Do not write or edit project code yourself. Delegate every code change to a `worker` subagent via `spawn_agent`, even when it looks faster to do it yourself.
+   Exceptions: docs (`AGENTS.md`, `docs/`), config files, and fixes of 1-2 lines found during review.
+2. Do not choose the subagent model yourself; it comes from the `[agents]` defaults in config.toml.
+...
 
-**Review before the next slice.** When a slice is ready, run its checks and stop. Do not commit it, and do not start the next slice, until the user has reviewed it and explicitly approved moving on.
-
-**Verify, don't claim.** Before saying a task is done, run typecheck, lint and tests (see Commands) and report the results. Never modify a test just to make it pass; if a test looks wrong, say so.
-
-**Tests.** Write tests for pure logic (e.g. active-speaker selection, chat message handling). For media and UI behavior, prefer e2e checks where feasible (e.g. headless browser with fake media devices) and tell the user what could only be verified manually.
-
-**Stay in scope.** No unrelated refactors, no features beyond the current slice, no new dependencies without a one-line justification.
-
-**Record decisions.** Any architectural or library decision goes into `docs/decisions.md` (date, decision, why, alternatives considered).
-
-**Ask when unsure.** If a requirement is unclear, ask. Do not guess and build.
+### Coder rules (for any spawned subagent)
+If you were spawned with a contract, you are the coder. The orchestration rules above are not for you: implement the contract.
+- Touch only the files listed in the contract. If you need another file, stop and ask.
+- Do not change architecture, public interfaces or dependencies. Do not edit AGENTS.md or docs/decisions.md.
+- Never modify a test just to make it pass; if a test looks wrong, report it.
+- If a requirement is ambiguous, return a question instead of guessing.
+- Run the checks listed in the contract, fix failures, and repeat until green.
+- Do not commit. Do not start work outside the contract.
+- Finish with a report: files changed; commands run with pass/fail; deviations from the contract and why; open questions.
 
 ## Security rules (hard)
 - LiveKit API key/secret live only on the server, in environment variables. Never in client code, never committed. Commit `.env.example` only.

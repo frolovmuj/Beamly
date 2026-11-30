@@ -21,7 +21,6 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from '@shared/ui/Fiel
 import { Input } from '@shared/ui/Input';
 
 import { GithubAuthLink } from './GithubAuthLink';
-import { Separator } from './Separator';
 
 type LoginFormProps = {
   setIsLogin: (isLogin: boolean) => void;
@@ -73,24 +72,25 @@ export function LoginForm({
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <Card>
+      <Card className="auth-form__card">
         <CardHeader>
-          <CardTitle>Login to your account</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
+          <p className="auth-form__brand">Beamly</p>
+          <CardTitle className="auth-form__title">Welcome back</CardTitle>
+          <CardDescription className="auth-form__description">
+            Sign in to start or join a meeting.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)}>
             <FieldGroup>
-              <Field>
+              <Field className="auth-form__field">
                 <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input id="email" type="email" {...register('email')} required />
+                <Input id="email" type="email" placeholder="you@example.com" {...register('email')} required />
                 {errors.email && (
                   <p className="text-sm text-red-300">{errors.email.message}</p>
                 )}
               </Field>
-              <Field>
+              <Field className="auth-form__field">
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Password</FieldLabel>
                   <a
@@ -103,6 +103,7 @@ export function LoginForm({
                 <Input
                   id="password"
                   type="password"
+                  placeholder="Your password"
                   {...register('password')}
                   required
                 />
@@ -113,22 +114,21 @@ export function LoginForm({
               {formError ? (
                 <p className="text-sm text-red-300">{formError}</p>
               ) : null}
-              <Field>
+              <Field className="auth-form__actions">
                 <Button type="submit" disabled={isSubmitting}>
-                  Login
+                  Sign in
                 </Button>
               </Field>
-              <Separator />
-              <Field>
-                <GithubAuthLink label="Sign in with GitHub" />
-                <FieldDescription className="text-center">
-                  Don&apos;t have an account?{' '}
+              <Field className="auth-form__actions">
+                <GithubAuthLink label="Continue with GitHub" />
+                <FieldDescription className="auth-form__switch">
+                  Нет аккаунта?{' '}
                   <button
                     type="button"
                     className="underline underline-offset-4"
                     onClick={() => setIsLogin(false)}
                   >
-                    Sign up
+                    Зарегистрируйтесь
                   </button>
                 </FieldDescription>
               </Field>

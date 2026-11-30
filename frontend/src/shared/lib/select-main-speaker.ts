@@ -59,7 +59,10 @@ function hasIdentity(participants: readonly ParticipantView[], identity: string)
   return participants.some((participant) => participant.identity === identity);
 }
 
-function earliest(participants: readonly ParticipantView[], cameraOn: boolean | null) {
+function earliest(
+  participants: readonly ParticipantView[],
+  cameraOn: boolean | null,
+) {
   const sorted = byJoin(participants);
 
   if (cameraOn === null) {
@@ -76,7 +79,8 @@ function nextCameraState(input: {
   state: CameraState;
 }): CameraState {
   const loudest =
-    input.loudestIdentity !== null && hasIdentity(input.participants, input.loudestIdentity)
+    input.loudestIdentity !== null &&
+    hasIdentity(input.participants, input.loudestIdentity)
       ? input.loudestIdentity
       : null;
   const centerHere =
@@ -88,7 +92,8 @@ function nextCameraState(input: {
       return { centerIdentity: loudest, pending: null };
     }
 
-    const next = earliest(input.participants, true) ?? earliest(input.participants, null);
+    const next =
+      earliest(input.participants, true) ?? earliest(input.participants, null);
 
     return { centerIdentity: next?.identity ?? null, pending: null };
   }
