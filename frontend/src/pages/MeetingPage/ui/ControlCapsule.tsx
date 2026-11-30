@@ -6,14 +6,14 @@ import {
   Mic,
   MicOff,
   MonitorUp,
-  Phone,
+  PhoneOff,
   Video,
   VideoOff,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-const ctl =
-  'inline-flex size-11 items-center justify-center rounded-full border-0 bg-transparent text-white/90 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6e6e6]';
+const iconButton =
+  'inline-flex size-10 items-center justify-center rounded-full text-white hover:bg-white/15';
 
 export function ControlCapsule({
   onLeave,
@@ -55,88 +55,69 @@ export function ControlCapsule({
   };
 
   return (
-    <div className="flex justify-center">
-      <div
-        role="toolbar"
-        aria-label="Управление встречей"
-        className="flex items-center gap-1 rounded-[28px] border border-white/10 bg-[rgba(20,20,20,.9)] p-1.5"
-      >
-        <button
-          type="button"
-          className={ctl}
-          aria-label="Скопировать ссылку"
-          onClick={() => void copyLink()}
-        >
-          <Link2 className="size-5" strokeWidth={1.5} />
-        </button>
-        <span
-          className="mx-1.5 h-5 w-px shrink-0 bg-white/[0.12] max-[560px]:hidden"
+    <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center">
+      <div className="pointer-events-auto relative flex items-center">
+        <div
           aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-full border border-white/30 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl"
         />
+        <div className="relative flex items-center gap-1 px-2 py-2">
+        <button type="button" className={iconButton} aria-label="Скопировать ссылку" onClick={() => void copyLink()}>
+          <Link2 className="size-4" />
+        </button>
         <button
           type="button"
-          className={ctl}
+          className={iconButton}
           aria-label="Микрофон"
           aria-pressed={isMicrophoneEnabled}
           onClick={toggleMic}
         >
-          {isMicrophoneEnabled ? (
-            <Mic className="size-5" strokeWidth={1.5} />
-          ) : (
-            <MicOff className="size-5" strokeWidth={1.5} />
-          )}
+          {isMicrophoneEnabled ? <Mic className="size-4" /> : <MicOff className="size-4" />}
         </button>
         <MediaDeviceMenu kind="audioinput" requestPermissions aria-label="Выбор микрофона">
-          <ChevronDown className="size-3.5" strokeWidth={1.75} />
+          <ChevronDown className="size-3" />
         </MediaDeviceMenu>
         <button
           type="button"
-          className={ctl}
+          className={iconButton}
           aria-label="Камера"
           aria-pressed={isCameraEnabled}
           onClick={toggleCamera}
         >
-          {isCameraEnabled ? (
-            <Video className="size-5" strokeWidth={1.5} />
-          ) : (
-            <VideoOff className="size-5" strokeWidth={1.5} />
-          )}
+          {isCameraEnabled ? <Video className="size-4" /> : <VideoOff className="size-4" />}
         </button>
         <MediaDeviceMenu kind="videoinput" requestPermissions aria-label="Выбор камеры">
-          <ChevronDown className="size-3.5" strokeWidth={1.75} />
+          <ChevronDown className="size-3" />
         </MediaDeviceMenu>
         <button
           type="button"
-          className={isScreenShareEnabled ? `${ctl} bg-white/14 text-white!` : ctl}
+          className={iconButton}
           aria-label="Демонстрация экрана"
           aria-pressed={isScreenShareEnabled}
           onClick={toggleShare}
         >
-          <MonitorUp className="size-5" strokeWidth={1.5} />
+          <MonitorUp className="size-4" />
         </button>
         <button
           type="button"
-          className={chatOpen ? `${ctl} bg-white/14 text-white!` : ctl}
+          className={chatOpen ? `${iconButton} bg-white/15` : iconButton}
           aria-label="Чат"
           aria-controls="meeting-chat"
           aria-pressed={chatOpen}
           aria-expanded={chatOpen}
           onClick={onToggleChat}
         >
-          <MessageSquare className="size-5" strokeWidth={1.5} />
+          <MessageSquare className="size-4" />
         </button>
-        <span
-          className="mx-1.5 h-5 w-px shrink-0 bg-white/[0.12] max-[560px]:hidden"
-          aria-hidden
-        />
         <button
           type="button"
-          className="inline-flex h-11 w-16 items-center justify-center rounded-[22px] border-0 bg-[#d9363e] text-white hover:bg-[#e5484d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6e6e6]"
+          className="inline-flex size-10 items-center justify-center rounded-full bg-red-600 text-white hover:bg-red-500"
           aria-label="Выйти"
           onClick={leave}
         >
-          <Phone className="size-5 rotate-[135deg]" strokeWidth={1.5} />
+          <PhoneOff className="size-4" />
         </button>
+        </div>
       </div>
     </div>
   );

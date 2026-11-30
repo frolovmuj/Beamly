@@ -1,11 +1,13 @@
 import {
-  useIsSpeaking,
   VideoTrack,
   type TrackReference,
   type TrackReferenceOrPlaceholder,
 } from '@livekit/components-react';
-import { Track, type Participant } from 'livekit-client';
+import type { Participant } from 'livekit-client';
 import { MicOff, User } from 'lucide-react';
+
+const frame =
+  'relative overflow-hidden rounded-3xl border border-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]';
 
 function publishedTrack(track?: TrackReferenceOrPlaceholder): TrackReference | undefined {
   if (track?.publication?.track && !track.publication.isMuted) {
@@ -19,52 +21,42 @@ export function ParticipantTile({
   participant,
   track,
   fit,
-  variant,
+  large = false,
 }: {
   participant: Participant;
   track?: TrackReferenceOrPlaceholder;
   fit: 'cover' | 'contain';
-  variant: 'stage' | 'card';
+  large?: boolean;
 }) {
   const name = participant.name || participant.identity;
   const video = publishedTrack(track);
-  const mirror = participant.isLocal && video?.source === Track.Source.Camera;
-  const isSpeaking = useIsSpeaking(participant);
-  const stage = variant === 'stage';
-
-  const videoFit =
-    fit === 'cover' ? 'h-full w-full object-cover' : 'h-full w-full bg-black/40 object-contain';
-
-  const root = stage
-    ? 'participant-tile participant-tile--stage absolute inset-0 rounded-3xl'
-    : 'participant-tile participant-tile--card relative aspect-video w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101010]';
-
-  const avatarCircle = stage
-    ? 'flex size-[104px] items-center justify-center rounded-full border border-white/14 bg-white/5 text-white/90'
-    : 'flex size-10 items-center justify-center rounded-full bg-white/5';
-
-  const chip = stage
-    ? 'absolute bottom-4 left-4 z-10 flex h-9 max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-[18px] border border-white/10 bg-[rgba(10,10,10,.7)] px-3.5 text-base text-white'
-    : 'absolute bottom-2 left-2 z-10 flex h-7 max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-[14px] border border-white/30 bg-white/15 px-2.5 text-xs text-white';
 
   return (
-    <div className={root} data-speaking={isSpeaking}>
+    <div className={large ? `${frame} h-full min-h-0` : `${frame} aspect-video w-full`}>
       {video ? (
         <VideoTrack
           trackRef={video}
-          className={mirror ? `${videoFit} -scale-x-100` : videoFit}
+          className={
+            fit === 'cover'
+              ? 'h-full w-full object-cover'
+              : 'h-full w-full bg-black/40 object-contain'
+          }
         />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className={avatarCircle}>
-            <User className={stage ? 'size-10' : 'size-6'} />
+        <div className="absolute inset-0 flex items-center justify-center bg-white/10 backdrop-blur-xl">
+          <div
+            className={
+              large
+                ? 'flex size-24 items-center justify-center rounded-full bg-white/15'
+                : 'flex size-14 items-center justify-center rounded-full bg-white/15'
+            }
+          >
+            <User className={large ? 'size-10' : 'size-6'} />
           </div>
         </div>
       )}
-      <div className={chip}>
-        {participant.isMicrophoneEnabled ? null : (
-          <MicOff className={stage ? 'size-3.5 shrink-0' : 'size-3 shrink-0'} />
-        )}
+      <div className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-2.5 py-1 text-xs text-white backdrop-blur-md">
+        {participant.isMicrophoneEnabled ? null : <MicOff className="size-3 shrink-0" />}
         <span className="truncate">{name}</span>
       </div>
     </div>

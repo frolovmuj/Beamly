@@ -3,8 +3,6 @@ import { type FC, useEffect, useState } from 'react';
 import { GodRays } from '@paper-design/shaders-react';
 import { cn } from 'cn';
 
-import { useWebglSupported } from '@shared/lib/use-webgl-supported';
-
 const BACKGROUND_COLOR = '#07080f';
 const RAY_COLORS = ['#3b2fd6', '#8b5cf6', '#3898ff', '#c4b5fd', '#226edc'];
 const BLOOM_COLOR = '#a78bfa';
@@ -44,6 +42,23 @@ function usePrefersReducedMotion(): boolean {
   }, []);
 
   return reduced;
+}
+
+function useWebglSupported(): boolean {
+  const [supported, setSupported] = useState(false);
+
+  useEffect(() => {
+    try {
+      const canvas = document.createElement('canvas');
+      const gl =
+        canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+      setSupported(Boolean(gl));
+    } catch {
+      setSupported(false);
+    }
+  }, []);
+
+  return supported;
 }
 
 export const GodRaysBackground: FC<GodRaysBackgroundProps> = ({ className }) => {
