@@ -6,31 +6,55 @@ import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react';
 
 import { meetingStageStore } from '@shared/meeting/meeting-stage-store';
 
+import { CallTimer } from './CallTimer';
 import { ChatPanel } from './ChatPanel';
 import { ControlCapsule } from './ControlCapsule';
-import { LiquidMetalBackground } from './LiquidMetalBackground';
 import { RoomStage } from './RoomStage';
+import { SideParticipants } from './SideParticipants';
 import { useSpeakerSelection } from './use-speaker-selection';
 
 import './meeting-room.css';
 
-function RoomBody({ onLeave }: { onLeave: () => void }) {
+const ROOM_FONT_FAMILY = "'Fredoka Variable', 'Inter Variable', system-ui, sans-serif";
+const TOP_GLOW =
+  'radial-gradient(ellipse 60% 32% at 40% 0%, rgba(255,255,255,.07), rgba(255,255,255,0) 100%)';
+
+function RoomBody({ onLeave, startedAt }: { onLeave: () => void; startedAt: number | null }) {
   const { selection, participants, tracks } = useSpeakerSelection();
   const [chatOpen, setChatOpen] = useState(false);
+  const toggleChat = () => setChatOpen((open) => !open);
 
   return (
     <>
       <RoomAudioRenderer />
-      <div className="flex min-h-0 flex-1">
-        <div className="relative flex min-w-0 flex-1 flex-col">
-          <RoomStage selection={selection} participants={participants} tracks={tracks} />
-          <ControlCapsule
-            onLeave={onLeave}
-            chatOpen={chatOpen}
-            onToggleChat={() => setChatOpen((open) => !open)}
+      <div className="flex min-h-0 flex-1 gap-4 p-4 sm:p-5">
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <div className="flex flex-none justify-center">
+            <CallTimer startedAt={startedAt} />
+          </div>
+          <RoomStage
+            className="min-h-0 flex-1"
+            selection={selection}
+            participants={participants}
+            tracks={tracks}
           />
+          <SideParticipants
+            layout="strip"
+            className="lg:hidden"
+            identities={selection.side}
+            participants={participants}
+            tracks={tracks}
+          />
+          <ControlCapsule onLeave={onLeave} chatOpen={chatOpen} onToggleChat={toggleChat} />
         </div>
-        <ChatPanel open={chatOpen} />
+        <SideParticipants
+          layout="rail"
+          className="hidden lg:flex"
+          identities={selection.side}
+          participants={participants}
+          tracks={tracks}
+        />
+        <ChatPanel open={chatOpen} onClose={() => setChatOpen(false)} />
       </div>
     </>
   );
@@ -47,6 +71,7 @@ export function MeetingRoom({
 }) {
   const navigate = useNavigate();
   const leaving = useRef(false);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
 
   useEffect(() => {
     meetingStageStore.setOpen(true);
@@ -54,15 +79,19 @@ export function MeetingRoom({
   }, []);
 
   return (
-    <div className="meeting-room fixed inset-0 z-50 text-white">
-      <LiquidMetalBackground />
+    <div
+      className="meeting-room fixed inset-0 z-50 h-dvh overflow-hidden bg-[#0a0a0a] font-medium tracking-[.01em] text-white"
+      style={{ fontFamily: ROOM_FONT_FAMILY }}
+    >
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: TOP_GLOW }} />
       <LiveKitRoom
         serverUrl={livekitUrl}
         token={token}
         connect
-        audio
-        video
+        audio={false}
+        video={false}
         className="relative flex h-full flex-col bg-transparent"
+        onConnected={() => setStartedAt((current) => current ?? Date.now())}
         onDisconnected={() => {
           if (leaving.current) {
             navigate('/');
@@ -73,6 +102,7 @@ export function MeetingRoom({
         }}
       >
         <RoomBody
+          startedAt={startedAt}
           onLeave={() => {
             leaving.current = true;
           }}
