@@ -46,12 +46,7 @@ export function ControlCapsule({
   };
 
   const toggleShare = () => {
-    void localParticipant
-      .setScreenShareEnabled(
-        !isScreenShareEnabled,
-        isScreenShareEnabled ? undefined : { audio: { restrictOwnAudio: true } },
-      )
-      .catch(() => undefined);
+    void localParticipant.setScreenShareEnabled(!isScreenShareEnabled).catch(() => undefined);
   };
 
   const leave = () => {
