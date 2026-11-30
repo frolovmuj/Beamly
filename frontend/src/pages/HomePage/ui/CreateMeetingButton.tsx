@@ -17,7 +17,7 @@ export const CreateMeetingButton = observer(() => {
 
   const onClick = async () => {
     if (authStore.status !== 'authenticated') {
-      navigate('/login');
+      navigate('/auth');
       return;
     }
 
@@ -28,7 +28,7 @@ export const CreateMeetingButton = observer(() => {
       navigate(`/m/${meeting.id}`);
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 401) {
-        navigate('/login');
+        navigate('/auth');
         return;
       }
 

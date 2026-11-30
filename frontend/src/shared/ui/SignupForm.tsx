@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { cn } from 'cn';
 import { type SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -40,6 +41,7 @@ type FormSchema = z.infer<typeof formSchema>;
 
 export function SignupForm({
   setIsLogin,
+  className,
   ...props
 }: React.ComponentProps<typeof Card> & SignupFormProps) {
   const navigate = useNavigate();
@@ -68,41 +70,42 @@ export function SignupForm({
   };
 
   return (
-    <Card {...props}>
+    <Card className={cn('auth-form auth-form__card', className)} {...props}>
       <CardHeader>
-        <CardTitle>Create an account</CardTitle>
-        <CardDescription>
-          Enter your information below to create your account
+        <p className="auth-form__brand">Beamly</p>
+        <CardTitle className="auth-form__title">Create your account</CardTitle>
+        <CardDescription className="auth-form__description">
+          Sign up to start or join a meeting.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)}>
           <FieldGroup>
-            <Field>
+            <Field className="auth-form__field">
               <FieldLabel htmlFor="name">Full Name</FieldLabel>
               <Input
                 id="name"
                 type="text"
-                placeholder="John Doe"
+                placeholder="Your name"
                 {...register('name')}
               />
               {errors.name ? (
                 <p className="text-sm text-red-300">{errors.name.message}</p>
               ) : null}
             </Field>
-            <Field>
+            <Field className="auth-form__field">
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
                 id="email"
                 type="email"
-                placeholder="m@example.com"
+                placeholder="you@example.com"
                 {...register('email')}
               />
               {errors.email ? (
                 <p className="text-sm text-red-300">{errors.email.message}</p>
               ) : null}
             </Field>
-            <Field>
+            <Field className="auth-form__field">
               <FieldLabel htmlFor="password">Password</FieldLabel>
               <Input id="password" type="password" {...register('password')} />
               {errors.password ? (
@@ -114,15 +117,15 @@ export function SignupForm({
               )}
             </Field>
             {formError ? <p className="text-sm text-red-300">{formError}</p> : null}
-            <Field>
+            <Field className="auth-form__actions">
               <Button type="submit" disabled={isSubmitting}>
-                Create Account
+                Create account
               </Button>
-              <GithubAuthLink label="Sign in with GitHub" />
-              <FieldDescription className="px-6 text-center">
-                Already have an account?{' '}
+              <GithubAuthLink label="Continue with GitHub" />
+              <FieldDescription className="auth-form__switch">
+                Уже есть аккаунт?{' '}
                 <button type="button" onClick={() => setIsLogin(true)}>
-                  Sign in
+                  Войти
                 </button>
               </FieldDescription>
             </Field>

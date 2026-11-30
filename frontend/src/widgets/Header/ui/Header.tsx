@@ -12,7 +12,12 @@ export const Header = observer(() => {
   const location = useLocation();
   const isMeetingPage = location.pathname.startsWith('/m/');
 
-  if (location.pathname === '/' || meetingStageStore.open || isMeetingPage) {
+  if (
+    location.pathname === '/' ||
+    location.pathname === '/auth' ||
+    location.pathname === '/login' ||
+    meetingStageStore.open
+  ) {
     return null;
   }
   const label = authStore.user?.name || authStore.user?.email;
@@ -33,7 +38,7 @@ export const Header = observer(() => {
         </>
       ) : null}
       {authStore.status === 'anonymous' ? (
-        <Link to="/login" className={buttonVariants({ variant: 'outline' })}>
+        <Link to="/auth" className={buttonVariants({ variant: 'outline' })}>
           Войти
         </Link>
       ) : null}

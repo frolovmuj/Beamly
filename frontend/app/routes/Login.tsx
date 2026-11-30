@@ -1,5 +1,6 @@
-import { LoginPage } from '@pages/LoginPage';
+import { Navigate, useLocation } from 'react-router';
 
 export default function Login() {
-  return <LoginPage />;
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: '/auth', search, hash }} replace />;
 }
