@@ -93,7 +93,7 @@ export class AuthController {
       const errorCode =
         error instanceof GithubAuthError ? error.code : 'github_error';
 
-      res.redirect(`${frontendUrl}/login?error=${errorCode}`);
+      res.redirect(`${frontendUrl}/auth?error=${errorCode}`);
     }
   }
 
