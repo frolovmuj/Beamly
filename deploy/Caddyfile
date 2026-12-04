@@ -1,0 +1,30 @@
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+		client_ip_headers X-Forwarded-For
+	}
+}
+
+:{$PORT:10000} {
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy 127.0.0.1:3000 {
+			# Send one canonical client IP to the loopback-only Nest proxy.
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Real-IP {client_ip}
+			header_up X-Forwarded-Proto https
+			header_up -Forwarded
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3001 {
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Real-IP {client_ip}
+			header_up X-Forwarded-Proto https
+			header_up -Forwarded
+		}
+	}
+}

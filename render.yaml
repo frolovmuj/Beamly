@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: p2p-meetings
+    runtime: docker
+    plan: free
+    branch: deploy/render-free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api
+    envVars:
+      - key: INITIALIZE_DATABASE
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
