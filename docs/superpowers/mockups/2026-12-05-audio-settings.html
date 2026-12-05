@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Beamly — настройки аудио · макет</title>
+  <style>
+    :root { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #eee; background: #0a0a0a; font-synthesis: none; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible + .switch-track { outline: 2px solid #e6e6e6; outline-offset: 4px; }
+    svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .preview-note { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 9px; min-height: 36px; padding: 8px 18px; border-bottom: 1px solid #ffffff0d; color: #858585; font-size: 11px; line-height: 1.5; letter-spacing: .015em; text-align: center; }
+    .preview-note strong { font-weight: 500; color: #c1c1c1; white-space: nowrap; }
+    .preview-dot { width: 4px; height: 4px; border-radius: 50%; background: #676767; flex: 0 0 auto; }
+    .room { height: calc(100dvh - 37px); min-height: 480px; display: flex; gap: 16px; padding: 20px; background: radial-gradient(ellipse 60% 32% at 40% 0%, #ffffff12, transparent); }
+    .main-column { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: 16px; }
+    .timer { display: flex; align-items: center; justify-content: center; gap: 8px; align-self: center; height: 32px; border: 1px solid #ffffff1a; border-radius: 999px; background: #141414e6; padding: 0 13px; font-size: 12px; color: #ffffffb3; font-variant-numeric: tabular-nums; }
+    .timer svg { width: 13px; height: 13px; color: #888; }
+    .stage { position: relative; display: grid; place-items: center; flex: 1; min-height: 180px; overflow: hidden; background: #101010; border: 1px solid #ffffff14; border-radius: 24px; }
+    .stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 34% 44% at 50% 50%, #ffffff17, transparent); }
+    .stage::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, #ffffff4d .75px, transparent .9px); background-size: 30px 30px; mask-image: radial-gradient(ellipse 55% 65% at 50% 50%, #000, transparent); opacity: .65; pointer-events: none; }
+    .person { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 19px; }
+    .avatar { display: grid; place-items: center; width: 104px; height: 104px; border: 1px solid #ffffff12; border-radius: 50%; background: linear-gradient(140deg, #55544f, #302f2c); font-size: 34px; font-weight: 450; letter-spacing: -.05em; color: #eee9df; box-shadow: 0 12px 50px #00000020; }
+    .name-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #ffffff0d; border-radius: 99px; font-size: 13px; background: #181818c9; }
+    .name-chip svg { width: 14px; height: 14px; color: #929292; }
+    .tile-expand { position: absolute; right: 16px; top: 16px; display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #ffffff07; color: #777; }
+    .tile-expand svg { width: 14px; height: 14px; }
+    .rail { display: flex; flex-direction: column; width: 192px; gap: 12px; padding-top: 48px; }
+    .participant { position: relative; display: grid; place-items: center; height: 150px; background: #111; border: 1px solid #ffffff14; border-radius: 16px; }
+    .participant .avatar { width: 54px; height: 54px; font-size: 19px; }
+    .participant:nth-child(2) .avatar { background: linear-gradient(140deg, #3f4552, #282c34); color: #dce2ed; }
+    .participant:nth-child(3) .avatar { background: linear-gradient(140deg, #4a3e48, #2d272c); color: #e8dce5; }
+    .participant-name { position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: #b7b7b7; }
+    .participant > svg { position: absolute; right: 11px; bottom: 10px; width: 13px; height: 13px; color: #777; }
+    .capsule { display: flex; align-self: center; align-items: center; gap: 4px; padding: 6px; border: 1px solid #ffffff1a; border-radius: 28px; background: #141414e6; }
+    .control { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 50%; color: #ffffffe6; background: transparent; }
+    .control:hover { background: #ffffff1a; }
+    .control.chevron { width: 22px; color: #ffffff99; }
+    .control.chevron svg { width: 13px; height: 13px; }
+    .divider { height: 20px; width: 1px; margin: 0 6px; background: #ffffff1f; }
+    .control.settings[aria-expanded="true"] { background: #ffffff12; color: white; }
+    .control.leave { width: 64px; border-radius: 22px; background: #d9363e; }
+    .control.leave:hover { background: #e5484d; }
+    .control.leave svg { transform: rotate(135deg); }
+    .control:disabled { cursor: default; }
+    dialog { position: fixed; padding: 0; width: min(568px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; margin: auto; border: 1px solid #ffffff21; border-radius: 24px; color: #f0f0f0; background: #171717; box-shadow: 0 28px 100px #0009, 0 1px 0 #ffffff08 inset; }
+    dialog::backdrop { background: #0008; backdrop-filter: blur(4px); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 25px 26px 22px 28px; }
+    .modal-header h1 { margin: 0; font-size: 22px; font-weight: 550; letter-spacing: -.035em; outline: none; }
+    .close { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; color: #919191; background: transparent; }
+    .close:hover { background: #ffffff0d; color: white; }
+    .close svg { width: 19px; height: 19px; }
+    .tabs { padding: 0 28px; border-bottom: 1px solid #ffffff12; }
+    .tab { position: relative; display: inline-flex; align-items: center; gap: 9px; height: 43px; padding: 0 3px 14px; border: 0; background: transparent; color: #f1f1f1; font-size: 13px; font-weight: 500; }
+    .tab svg { width: 16px; height: 16px; }
+    .tab::after { content: ""; position: absolute; right: 0; left: 0; bottom: -1px; height: 2px; background: #dedede; border-radius: 2px; }
+    .modal-body { padding: 28px; }
+    .setting { display: grid; grid-template-columns: 1fr auto; column-gap: 22px; }
+    .setting-title { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.5; letter-spacing: -.01em; }
+    .setting-description { margin: 8px 0 0; max-width: 360px; color: #909090; font-size: 13px; line-height: 1.7; letter-spacing: .005em; }
+    .switch-block { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; padding-top: 1px; }
+    .switch { display: inline-flex; position: relative; cursor: pointer; padding: 3px 0; }
+    .switch input { position: absolute; width: 44px; height: 26px; top: 3px; left: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .switch-track { pointer-events: none; position: relative; display: block; width: 44px; height: 26px; background: #3a3a3a; box-shadow: inset 0 0 0 1px #ffffff08; border-radius: 99px; transition: background .16s ease; }
+    .switch-track::after { content: ""; position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; background: #b8b8b8; border-radius: 50%; box-shadow: 0 1px 3px #0004; transition: transform .16s ease, background .16s ease; }
+    .switch input:checked + .switch-track { background: #e7e7e7; }
+    .switch input:checked + .switch-track::after { transform: translateX(18px); background: #202020; }
+    .switch-status { color: #7d7d7d; font-size: 10px; line-height: 1.4; min-width: 65px; text-align: right; }
+    .switch-status[data-on="true"] { color: #d5d5d5; }
+    .brand { display: flex; align-items: center; gap: 6px; margin-top: 31px; padding-top: 19px; border-top: 1px solid #ffffff0b; color: #686868; font-size: 10px; }
+    .brand-mark { display: inline-flex; align-items: center; gap: 2px; margin-left: 1px; color: #a4a4a4; font-size: 13px; font-weight: 650; letter-spacing: -.04em; }
+    .brand-mark svg { width: 14px; height: 14px; stroke-width: 2; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 1023px) {
+      .room { flex-direction: column; }
+      .main-column { min-height: 0; }
+      .rail { order: 0; flex-direction: row; width: auto; padding: 0; justify-content: center; }
+      .participant { flex: 0 1 152px; height: 100px; }
+      .participant .avatar { width: 40px; height: 40px; font-size: 15px; margin-top: -10px; }
+      .capsule { margin-top: 112px; }
+      .rail { margin-top: -178px; margin-bottom: 78px; }
+    }
+    @media (max-width: 560px) {
+      .preview-note { gap: 6px; font-size: 10px; padding: 7px 12px; min-height: 47px; }
+      .preview-note span:last-child { max-width: 230px; }
+      .room { padding: 12px; gap: 12px; height: calc(100dvh - 47px); min-height: 540px; }
+      .main-column { gap: 12px; }
+      .stage { border-radius: 24px; }
+      .rail { gap: 8px; margin-top: -164px; margin-bottom: 70px; }
+      .participant { height: 86px; }
+      .participant-name { left: 8px; bottom: 8px; font-size: 9px; }
+      .participant > svg { right: 7px; bottom: 8px; width: 11px; height: 11px; }
+      .capsule { gap: 1px; padding: 5px; margin-top: 98px; max-width: 100%; }
+      .control { width: 39px; height: 42px; }
+      .control.leave { width: 49px; }
+      .control.chevron, .divider { display: none; }
+      .modal-header { padding: 22px 20px 19px; }
+      .modal-header h1 { font-size: 21px; }
+      .tabs { padding: 0 20px; }
+      .modal-body { padding: 24px 20px; }
+      .setting { column-gap: 13px; }
+      .setting-title { font-size: 14px; }
+      .setting-description { font-size: 12px; line-height: 1.7; }
+      .brand { margin-top: 26px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="m2 2 20 20M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6M5 10v2a7 7 0 0 0 12 4.9M19 10v2c0 .55-.06 1.08-.18 1.59M12 19v3M8 22h8"/></symbol>
+    <symbol id="i-camera-off" viewBox="0 0 24 24"><path d="m2 2 20 20M9.5 5H15a2 2 0 0 1 2 2v3l5-3v10l-5-3M17 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V3m-4 4 4-4 4 4M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8M8 21h8"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-5 5V5a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.12.89a2 2 0 0 1-1.18 1.52l-.27.12a2 2 0 0 1-1.9-.18l-.72-.54a2 2 0 0 0-2.67.48l-.22.38a2 2 0 0 0 .45 2.67l.71.55a2 2 0 0 1 .72 1.78v.31a2 2 0 0 1-.72 1.78l-.71.55a2 2 0 0 0-.45 2.67l.22.38a2 2 0 0 0 2.67.48l.72-.54a2 2 0 0 1 1.9-.18l.27.12a2 2 0 0 1 1.18 1.52l.12.89a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.12-.89a2 2 0 0 1 1.18-1.52l.27-.12a2 2 0 0 1 1.9.18l.72.54a2 2 0 0 0 2.67-.48l.22-.38a2 2 0 0 0-.45-2.67l-.71-.55a2 2 0 0 1-.72-1.78v-.31a2 2 0 0 1 .72-1.78l.71-.55a2 2 0 0 0 .45-2.67l-.22-.38a2 2 0 0 0-2.67-.48l-.72.54a2 2 0 0 1-1.9.18l-.27-.12a2 2 0 0 1-1.18-1.52l-.12-.89a2 2 0 0 0-2-1.72Z"/><circle cx="12" cy="11.55" r="3"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M12 3v18M17 7v10M21 10v4"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="i-krisp" viewBox="0 0 24 24"><path d="M5 4v16M11 5l-6 7 6 7M18 5l-6 7 6 7"/></symbol>
+  </svg>
+
+  <header class="preview-note"><strong>Интерактивный макет</strong><span class="preview-dot" aria-hidden="true"></span><span>Переключатель не обрабатывает реальный звук</span></header>
+  <main class="room" aria-label="Макет комнаты встречи">
+    <div class="main-column">
+      <div class="timer"><svg aria-hidden="true"><use href="#i-clock"/></svg><time>12:48</time></div>
+      <section class="stage" aria-label="Основной участник">
+        <span class="tile-expand" aria-hidden="true"><svg><use href="#i-expand"/></svg></span>
+        <div class="person"><div class="avatar" aria-hidden="true">АК</div><div class="name-chip"><svg aria-hidden="true"><use href="#i-mic"/></svg>Алексей Ковалёв</div></div>
+      </section>
+      <div class="capsule" role="toolbar" aria-label="Управление встречей (макет)">
+        <button class="control" aria-label="Скопировать ссылку (макет)" disabled><svg aria-hidden="true"><use href="#i-link"/></svg></button>
+        <span class="divider" aria-hidden="true"></span>
+        <button class="control" aria-label="Микрофон (макет)" disabled><svg aria-hidden="true"><use href="#i-mic"/></svg></button>
+        <button class="control chevron" aria-label="Выбор микрофона (макет)" disabled><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button class="control" aria-label="Камера (макет)" disabled><svg aria-hidden="true"><use href="#i-camera-off"/></svg></button>
+        <button class="control chevron" aria-label="Выбор камеры (макет)" disabled><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button class="control" aria-label="Демонстрация экрана (макет)" disabled><svg aria-hidden="true"><use href="#i-share"/></svg></button>
+        <button class="control" aria-label="Чат (макет)" disabled><svg aria-hidden="true"><use href="#i-chat"/></svg></button>
+        <button class="control settings" id="settings-button" aria-label="Настройки" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false"><svg aria-hidden="true"><use href="#i-settings"/></svg></button>
+        <span class="divider" aria-hidden="true"></span>
+        <button class="control leave" aria-label="Выйти (макет)" disabled><svg aria-hidden="true"><use href="#i-phone"/></svg></button>
+      </div>
+    </div>
+    <aside class="rail" aria-label="Другие участники">
+      <div class="participant"><div class="avatar" aria-hidden="true">МП</div><span class="participant-name">Мария Петрова</span><svg aria-label="Микрофон выключен" role="img"><use href="#i-mic-off"/></svg></div>
+      <div class="participant"><div class="avatar" aria-hidden="true">ДС</div><span class="participant-name">Дмитрий Соколов</span><svg aria-label="Микрофон выключен" role="img"><use href="#i-mic-off"/></svg></div>
+      <div class="participant"><div class="avatar" aria-hidden="true">ЕВ</div><span class="participant-name">Вы</span><svg aria-label="Микрофон включен" role="img"><use href="#i-mic"/></svg></div>
+    </aside>
+  </main>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="modal-header">
+      <h1 id="settings-title" tabindex="-1">Настройки</h1>
+      <button class="close" id="close-settings" type="button" aria-label="Закрыть настройки"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Раздел настроек">
+      <button class="tab" type="button" role="tab" id="audio-tab" aria-selected="true" aria-controls="audio-panel"><svg aria-hidden="true"><use href="#i-audio"/></svg>Аудио</button>
+    </div>
+    <div class="modal-body" id="audio-panel" role="tabpanel" aria-labelledby="audio-tab">
+      <div class="setting">
+        <div>
+          <h2 class="setting-title" id="suppression-title">Подавление фоновых голосов</h2>
+          <p class="setting-description" id="suppression-description">Приглушает постороннюю речь рядом с вами, чтобы собеседники лучше слышали ваш голос.</p>
+        </div>
+        <div class="switch-block">
+          <label class="switch">
+            <input id="suppression-switch" type="checkbox" role="switch" aria-labelledby="suppression-title" aria-describedby="suppression-description suppression-status">
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+          <span class="switch-status" id="suppression-status" aria-live="polite" data-on="false">Выключено</span>
+        </div>
+      </div>
+      <div class="brand">На базе <span class="brand-mark"><svg aria-hidden="true"><use href="#i-krisp"/></svg>Krisp</span></div>
+    </div>
+  </dialog>
+
+  <script>
+    const dialog = document.getElementById('settings-dialog');
+    const settingsButton = document.getElementById('settings-button');
+    const closeButton = document.getElementById('close-settings');
+    const heading = document.getElementById('settings-title');
+    const suppressionSwitch = document.getElementById('suppression-switch');
+    const status = document.getElementById('suppression-status');
+
+    function openSettings() {
+      if (dialog.open) return;
+      dialog.showModal();
+      settingsButton.setAttribute('aria-expanded', 'true');
+      heading.focus();
+    }
+
+    function closeSettings() {
+      dialog.close();
+    }
+
+    settingsButton.addEventListener('click', openSettings);
+    closeButton.addEventListener('click', closeSettings);
+    dialog.addEventListener('close', () => {
+      settingsButton.setAttribute('aria-expanded', 'false');
+      settingsButton.focus();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      const outside = event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom;
+      if (outside) closeSettings();
+    });
+    // Native modal dialogs make the background inert. Keep keyboard focus looping
+    // within the panel as well, including browsers that otherwise visit chrome.
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex="0"]'));
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === heading)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    suppressionSwitch.addEventListener('change', () => {
+      status.textContent = suppressionSwitch.checked ? 'Включено' : 'Выключено';
+      status.dataset.on = String(suppressionSwitch.checked);
+    });
+    // Deliberately local UI state: no storage, media access or audio processing.
+    suppressionSwitch.checked = false;
+    openSettings();
+  </script>
+</body>
+</html>

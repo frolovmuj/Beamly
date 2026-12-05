@@ -19,6 +19,7 @@
     "@fontsource-variable/unbounded": "^5.3.0",
     "@hookform/resolvers": "^5.9.1",
     "@livekit/components-react": "2.9.25",
+    "@livekit/krisp-noise-filter": "0.4.6",
     "@paper-design/shaders-react": "^0.0.82",
     "@react-router/node": "7.15.1",
     "@react-router/serve": "7.15.1",

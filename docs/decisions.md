@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-06 — Room audio settings and Krisp background voices
+
+**Decision.** Add a gear between chat and leave opening `Настройки` with one `Аудио` tab and `Подавление фоновых голосов`. Use the browser integration `@livekit/krisp-noise-filter@0.4.6` with `useBVC: true`, loaded only when requested for an enabled local microphone. Default off on each room entry; no persisted preferences. Preserve intent across dialog closure, mute/unmute and microphone changes within the mounted room. Processing affects only the outbound microphone. No backend, account billing or existing room-selection changes.
+
+The room owns the controller independently of the dialog. Confirm activation, report sanitized failure/unsupported states and retain ownership until cleanup succeeds. Enabling before microphone capture waits without requesting permissions. Base UI supplies modal, tabs and switch primitives; Lucide supplies the gear. Spec: `docs/superpowers/specs/2026-12-05-noise-suppression-design.md`.
+
+**Why.** The user requested suppressing background conversations and approved the UI and Krisp provider. Plain browser noise suppression does not establish background-speaker suppression. The installed LiveKit React helper does not meet the required failure/lifecycle behavior unchanged.
+
+**Verification limits.** Actual Cloud BVC entitlement, two-client listening with competing speech, device compatibility and interactive keyboard/browser checks remain unverified. Controller tests and builds do not prove acoustic suppression on a particular device. No paid upgrade was performed.
+
 ## 2026-12-05 — Local participant tile pinning
 
 **Decision.** Add a persistent expand/collapse control at the top-right of participant tiles. Expanding a camera or the main screen-share tile pins that exact tile in the existing video area and hides both the desktop participant rail and mobile strip. The timer, call controls, and chat remain available. The pin belongs only to the current viewer and connection; no browser fullscreen or persistence is used. A second press restores the current automatic layout. A participant leaving or the pinned screen-share publication ending releases the pin, and a later rejoin/new publication does not restore it.
