@@ -1,4 +1,10 @@
-import { MediaDeviceMenu, useLocalParticipant, useRoomContext } from '@livekit/components-react';
+import type { RefObject } from 'react';
+
+import {
+  MediaDeviceMenu,
+  useLocalParticipant,
+  useRoomContext,
+} from '@livekit/components-react';
 import {
   ChevronDown,
   Link2,
@@ -7,26 +13,37 @@ import {
   MicOff,
   MonitorUp,
   Phone,
+  Settings,
   Video,
   VideoOff,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
 const ctl =
-  'inline-flex size-11 items-center justify-center rounded-full border-0 bg-transparent text-white/90 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6e6e6]';
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-white/90 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6e6e6] max-[560px]:h-[42px] max-[560px]:w-[39px]';
 
 export function ControlCapsule({
   onLeave,
   chatOpen,
   onToggleChat,
+  settingsOpen,
+  onOpenSettings,
+  settingsTriggerRef,
 }: {
   onLeave: () => void;
   chatOpen: boolean;
   onToggleChat: () => void;
+  settingsOpen: boolean;
+  onOpenSettings: () => void;
+  settingsTriggerRef: RefObject<HTMLButtonElement | null>;
 }) {
   const room = useRoomContext();
-  const { localParticipant, isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled } =
-    useLocalParticipant();
+  const {
+    localParticipant,
+    isMicrophoneEnabled,
+    isCameraEnabled,
+    isScreenShareEnabled,
+  } = useLocalParticipant();
 
   const copyLink = async () => {
     try {
@@ -38,7 +55,9 @@ export function ControlCapsule({
   };
 
   const toggleMic = () => {
-    void localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled).catch(() => undefined);
+    void localParticipant
+      .setMicrophoneEnabled(!isMicrophoneEnabled)
+      .catch(() => undefined);
   };
 
   const toggleCamera = () => {
@@ -64,7 +83,7 @@ export function ControlCapsule({
       <div
         role="toolbar"
         aria-label="Управление встречей"
-        className="flex items-center gap-1 rounded-[28px] border border-white/10 bg-[rgba(20,20,20,.9)] p-1.5"
+        className="flex items-center gap-1 rounded-[28px] border border-white/10 bg-[rgba(20,20,20,.9)] p-1.5 max-[560px]:gap-px max-[560px]:p-[5px]"
       >
         <button
           type="button"
@@ -91,7 +110,11 @@ export function ControlCapsule({
             <MicOff className="size-5" strokeWidth={1.5} />
           )}
         </button>
-        <MediaDeviceMenu kind="audioinput" requestPermissions aria-label="Выбор микрофона">
+        <MediaDeviceMenu
+          kind="audioinput"
+          requestPermissions
+          aria-label="Выбор микрофона"
+        >
           <ChevronDown className="size-3.5" strokeWidth={1.75} />
         </MediaDeviceMenu>
         <button
@@ -107,7 +130,11 @@ export function ControlCapsule({
             <VideoOff className="size-5" strokeWidth={1.5} />
           )}
         </button>
-        <MediaDeviceMenu kind="videoinput" requestPermissions aria-label="Выбор камеры">
+        <MediaDeviceMenu
+          kind="videoinput"
+          requestPermissions
+          aria-label="Выбор камеры"
+        >
           <ChevronDown className="size-3.5" strokeWidth={1.75} />
         </MediaDeviceMenu>
         <button
@@ -130,13 +157,25 @@ export function ControlCapsule({
         >
           <MessageSquare className="size-5" strokeWidth={1.5} />
         </button>
+        <button
+          type="button"
+          className={settingsOpen ? `${ctl} bg-white/14 text-white!` : ctl}
+          aria-label="Настройки"
+          aria-haspopup="dialog"
+          aria-expanded={settingsOpen}
+          aria-controls="meeting-settings"
+          ref={settingsTriggerRef}
+          onClick={onOpenSettings}
+        >
+          <Settings className="size-5" strokeWidth={1.5} />
+        </button>
         <span
           className="mx-1.5 h-5 w-px shrink-0 bg-white/[0.12] max-[560px]:hidden"
           aria-hidden
         />
         <button
           type="button"
-          className="inline-flex h-11 w-16 items-center justify-center rounded-[22px] border-0 bg-[#d9363e] text-white hover:bg-[#e5484d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6e6e6]"
+          className="inline-flex h-11 w-16 shrink-0 items-center justify-center rounded-[22px] border-0 bg-[#d9363e] text-white hover:bg-[#e5484d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6e6e6] max-[560px]:h-[42px] max-[560px]:w-[49px]"
           aria-label="Выйти"
           onClick={leave}
         >

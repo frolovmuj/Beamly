@@ -9,12 +9,14 @@ import { resolvePinnedTile, togglePinnedTile } from '@shared/lib/pinned-tile';
 import type { MainTile } from '@shared/lib/select-main-speaker';
 import { meetingStageStore } from '@shared/meeting/meeting-stage-store';
 
+import { AudioSettingsDialog } from './AudioSettingsDialog';
 import { CallTimer } from './CallTimer';
 import { ChatPanel } from './ChatPanel';
 import { ControlCapsule } from './ControlCapsule';
 import { RoomStage } from './RoomStage';
 import { SideParticipants } from './SideParticipants';
 import './meeting-room.css';
+import { useNoiseSuppression } from './use-noise-suppression';
 import { useSpeakerSelection } from './use-speaker-selection';
 
 const ROOM_FONT_FAMILY =
@@ -32,6 +34,9 @@ function RoomBody({
   const { selection, participants, tracks } = useSpeakerSelection();
   const [pinnedTile, setPinnedTile] = useState<MainTile>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsTriggerRef = useRef<HTMLButtonElement>(null);
+  const { snapshot, setEnabled } = useNoiseSuppression();
   const toggleChat = () => setChatOpen((open) => !open);
   const validPin = resolvePinnedTile(
     pinnedTile,
@@ -84,6 +89,9 @@ function RoomBody({
             onLeave={onLeave}
             chatOpen={chatOpen}
             onToggleChat={toggleChat}
+            settingsOpen={settingsOpen}
+            onOpenSettings={() => setSettingsOpen(true)}
+            settingsTriggerRef={settingsTriggerRef}
           />
         </div>
         {!validPin ? (
@@ -97,6 +105,13 @@ function RoomBody({
           />
         ) : null}
         <ChatPanel open={chatOpen} onClose={() => setChatOpen(false)} />
+        <AudioSettingsDialog
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          triggerRef={settingsTriggerRef}
+          snapshot={snapshot}
+          onEnabledChange={(enabled) => void setEnabled(enabled)}
+        />
       </div>
     </>
   );

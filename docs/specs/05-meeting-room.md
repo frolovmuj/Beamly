@@ -36,7 +36,13 @@ Speaker-selection rules (priority, 1.2s wait, side list, share handling) and fai
 - **Control pill below the stage**: copy link (Sonner toast), microphone + chevron, camera + chevron, screen share, chat, leave. A chevron beside microphone and camera opens `MediaDeviceMenu`. Chat panel is [06](06-chat.md). Screen share, device selection, copy toast, and leave behavior unchanged.
 - Call timer; stage DotGrid; camera-off composition; responsive rail/strip; chat drawer.
 
-## Done
+## Audio settings (2026-12-06)
+
+A gear between chat and leave opens a closed-by-default modal with the `Аудио` tab. `Подавление фоновых голосов` uses `@livekit/krisp-noise-filter@0.4.6` with `useBVC: true` on the local outbound microphone only. The setting starts off on every room entry; no persisted preference. Enabling while muted waits for the microphone without capturing or unmuting it. Closing settings does not stop processing. Loading, unsupported browsers, and failures have explicit Russian status messages. The room-owned controller handles microphone replacement/restart and releases owned processing on disable/leave.
+
+Design and acceptance checks: [noise suppression design](../superpowers/specs/2026-12-05-noise-suppression-design.md). Real two-client listening, device/browser compatibility, actual modal keyboard interactions and Cloud feature entitlement remain unverified in this implementation session. Automated controller tests do not establish acoustic effectiveness.
+
+## Existing room acceptance
 
 Two people on desktop see each other. The active speaker becomes the large tile without flicker. Screen share takes the center. Microphone and camera selection works. The redesigned room matches the reference on a single participant; side participants use a separate column. Chat closed by default.
 
