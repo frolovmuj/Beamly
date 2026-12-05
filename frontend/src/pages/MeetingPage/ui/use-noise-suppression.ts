@@ -5,10 +5,12 @@ import { LocalAudioTrack } from 'livekit-client';
 
 import {
   type NoiseSuppressionSnapshot,
+  type NoiseSuppressionProvider,
   createNoiseSuppressionController,
 } from '../model/noise-suppression-controller';
 
 const INITIAL_SNAPSHOT: NoiseSuppressionSnapshot = Object.freeze({
+  provider: 'krisp',
   requested: false,
   status: 'off',
   error: null,
@@ -24,7 +26,7 @@ type NoiseSuppressionController = ReturnType<
 
 export function useNoiseSuppression(): {
   snapshot: NoiseSuppressionSnapshot;
-  setEnabled(enabled: boolean): Promise<void>;
+  setEnabled(enabled: boolean, provider?: NoiseSuppressionProvider): Promise<void>;
 } {
   const { isMicrophoneEnabled, microphoneTrack } = useLocalParticipant();
   const [controller, setController] = useState<NoiseSuppressionController | null>(
@@ -55,8 +57,8 @@ export function useNoiseSuppression(): {
   );
 
   const setEnabled = useCallback(
-    async (enabled: boolean): Promise<void> => {
-      await controller?.setEnabled(enabled);
+    async (enabled: boolean, provider?: NoiseSuppressionProvider): Promise<void> => {
+      await controller?.setEnabled(enabled, provider);
     },
     [controller],
   );

@@ -179,6 +179,7 @@ describe('createNoiseSuppressionController', () => {
     const track = new FakeTrack();
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'off',
       error: null,
@@ -190,6 +191,197 @@ describe('createNoiseSuppressionController', () => {
     expect(track.setProcessor).not.toHaveBeenCalled();
   });
 
+  it('switches providers only after the current processor has stopped', async () => {
+    const krisp = createKrispModule();
+    const deepfilter = createKrispModule();
+    const controller = createNoiseSuppressionController(
+      loadModule(krisp.module),
+      loadModule(deepfilter.module),
+    );
+    const track = new FakeTrack();
+    controller.setMicrophone(asTrack(track), true);
+
+    await controller.setEnabled(true, 'krisp');
+    const first = krisp.processors[0];
+    expect(track.getProcessor()).toBe(first);
+
+    await controller.setEnabled(true, 'deepfilter');
+
+    expect(first.destroyed).toBe(true);
+    expect(track.getProcessor()).toBe(deepfilter.processors[0]);
+    expect(controller.getSnapshot().provider).toBe('deepfilter');
+    track.emit(TrackEvent.AudioTrackFeatureUpdate, asTrack(track));
+    await settle();
+    expect(controller.getSnapshot().status).toBe('on');
+
+    await controller.setEnabled(true, 'krisp');
+    expect(deepfilter.processors[0].destroyed).toBe(true);
+    expect(track.getProcessor()).toBe(krisp.processors[1]);
+    expect(controller.getSnapshot().provider).toBe('krisp');
+    await controller.dispose();
+  });
+
+  it('keeps a selected provider waiting while muted without loading it', async () => {
+    const krisp = createKrispModule();
+    const deepfilter = createKrispModule();
+    const krispLoader = loadModule(krisp.module);
+    const deepFilterLoader = loadModule(deepfilter.module);
+    const controller = createNoiseSuppressionController(krispLoader, deepFilterLoader);
+    const track = new FakeTrack();
+    controller.setMicrophone(asTrack(track), false);
+
+    await controller.setEnabled(true, 'deepfilter');
+
+    expect(controller.getSnapshot()).toEqual({
+      provider: 'deepfilter', requested: true, status: 'waiting', error: null,
+    });
+    expect(krispLoader).not.toHaveBeenCalled();
+    expect(deepFilterLoader).not.toHaveBeenCalled();
+    controller.setMicrophone(asTrack(track), true);
+    await waitFor(() => controller.getSnapshot().status === 'on');
+    expect(deepFilterLoader).toHaveBeenCalledTimes(1);
+    await controller.dispose();
+  });
+
+  it('keeps the active provider checked and aborts a switch when cleanup fails', async () => {
+    const krisp = createKrispModule();
+    const deepfilter = createKrispModule();
+    const controller = createNoiseSuppressionController(
+      loadModule(krisp.module),
+      loadModule(deepfilter.module),
+    );
+    const track = new FakeTrack();
+    controller.setMicrophone(asTrack(track), true);
+    await controller.setEnabled(true, 'krisp');
+    track.stopProcessorImpl = vi.fn(async () => { throw new Error('stop failed'); });
+
+    await controller.setEnabled(true, 'deepfilter');
+
+    expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
+      requested: true,
+      status: 'error',
+      error: DISABLE_ERROR,
+    });
+    expect(deepfilter.factory).not.toHaveBeenCalled();
+    expect(track.getProcessor()).toBe(krisp.processors[0]);
+    await controller.dispose();
+  });
+
+  it('does not activate a new provider after interrupted cleanup of the old one', async () => {
+    const cleanup = deferred<void>();
+    const krisp = createKrispModule();
+    const deepfilter = createKrispModule();
+    const controller = createNoiseSuppressionController(
+      loadModule(krisp.module),
+      loadModule(deepfilter.module),
+    );
+    const track = new FakeTrack();
+    controller.setMicrophone(asTrack(track), true);
+    await controller.setEnabled(true, 'krisp');
+    track.stopProcessorImpl = vi.fn(async () => cleanup.promise);
+
+    const switching = controller.setEnabled(true, 'deepfilter');
+    await waitFor(() => track.stopProcessor.mock.calls.length === 1);
+    controller.setMicrophone(asTrack(track), false);
+    cleanup.reject(new Error('cleanup failed'));
+    await switching;
+    controller.setMicrophone(asTrack(track), true);
+
+    await waitFor(() => controller.getSnapshot().status === 'error');
+    expect(controller.getSnapshot().provider).toBe('krisp');
+    expect(track.getProcessor()).toBe(krisp.processors[0]);
+    expect(deepfilter.factory).not.toHaveBeenCalled();
+    await controller.dispose();
+  });
+
+  it('does not attach a provider whose pending load became stale', async () => {
+    const loading = deferred<KrispModule>();
+    const deepFilterLoader = vi.fn(() => loading.promise);
+    const deepfilter = createKrispModule();
+    const controller = createNoiseSuppressionController(
+      vi.fn(async () => { throw new Error('unexpected Krisp load'); }),
+      deepFilterLoader,
+    );
+    const track = new FakeTrack();
+    controller.setMicrophone(asTrack(track), true);
+    const enabling = controller.setEnabled(true, 'deepfilter');
+    await waitFor(() => deepFilterLoader.mock.calls.length === 1);
+    await controller.setEnabled(false, 'deepfilter');
+    loading.resolve(deepfilter.module);
+    await enabling;
+
+    expect(controller.getSnapshot()).toEqual({
+      provider: 'deepfilter',
+      requested: false,
+      status: 'off',
+      error: null,
+    });
+    expect(deepfilter.factory).not.toHaveBeenCalled();
+    expect(track.getProcessor()).toBeUndefined();
+    await controller.dispose();
+  });
+
+  it('keeps DeepFilterNet unsupported separate from Krisp support', async () => {
+    const krisp = createKrispModule();
+    const deepfilter = createKrispModule({ supported: false });
+    const controller = createNoiseSuppressionController(
+      loadModule(krisp.module),
+      loadModule(deepfilter.module),
+    );
+    const track = new FakeTrack();
+    controller.setMicrophone(asTrack(track), true);
+    await controller.setEnabled(true, 'deepfilter');
+    expect(controller.getSnapshot().status).toBe('unsupported');
+    await controller.setEnabled(true, 'krisp');
+    await waitFor(() => controller.getSnapshot().status === 'on');
+    expect(controller.getSnapshot().provider).toBe('krisp');
+    expect(track.getProcessor()).toBe(krisp.processors[0]);
+    await controller.dispose();
+  });
+
+  it('detaches DeepFilterNet after a runtime processor failure', async () => {
+    const deepfilter = createKrispModule();
+    const controller = createNoiseSuppressionController(
+      vi.fn<() => Promise<KrispModule>>(),
+      loadModule(deepfilter.module),
+    );
+    const track = new FakeTrack();
+    controller.setMicrophone(asTrack(track), true);
+    await controller.setEnabled(true, 'deepfilter');
+    const processor = deepfilter.processors[0];
+    processor.enabled = false;
+    processor.setEnabled.mockResolvedValueOnce(false);
+
+    track.emit(TrackEvent.TrackProcessorUpdate, processor);
+
+    await waitFor(() => controller.getSnapshot().status === 'error');
+    expect(controller.getSnapshot().requested).toBe(false);
+    expect(track.getProcessor()).toBeUndefined();
+    await controller.dispose();
+  });
+
+  it('detaches DeepFilterNet after a runtime processor failure', async () => {
+    const deepfilter = createKrispModule();
+    const controller = createNoiseSuppressionController(
+      vi.fn<() => Promise<KrispModule>>(),
+      loadModule(deepfilter.module),
+    );
+    const track = new FakeTrack();
+    controller.setMicrophone(asTrack(track), true);
+    await controller.setEnabled(true, 'deepfilter');
+    const processor = deepfilter.processors[0];
+    processor.enabled = false;
+    processor.setEnabled.mockResolvedValueOnce(false);
+
+    track.emit(TrackEvent.TrackProcessorUpdate, processor);
+
+    await waitFor(() => controller.getSnapshot().status === 'error');
+    expect(controller.getSnapshot().requested).toBe(false);
+    expect(track.getProcessor()).toBeUndefined();
+    await controller.dispose();
+  });
+
   it('waits without capturing audio', async () => {
     const loader = vi.fn<() => Promise<KrispModule>>();
     const controller = createNoiseSuppressionController(loader);
@@ -197,6 +389,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'waiting',
       error: null,
@@ -215,6 +408,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'waiting',
       error: null,
@@ -265,6 +459,7 @@ describe('createNoiseSuppressionController', () => {
     await enabling;
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'on',
       error: null,
@@ -311,6 +506,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'unsupported',
       error: UNSUPPORTED_ERROR,
@@ -333,6 +529,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'error',
       error: ENABLE_ERROR,
@@ -356,6 +553,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'error',
       error: ENABLE_ERROR,
@@ -380,6 +578,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'on',
       error: null,
@@ -401,6 +600,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'on',
       error: null,
@@ -420,6 +620,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'error',
       error: ENABLE_ERROR,
@@ -446,6 +647,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'error',
       error: ENABLE_ERROR,
@@ -457,6 +659,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'on',
       error: null,
@@ -476,6 +679,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'error',
       error: ENABLE_ERROR,
@@ -508,6 +712,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'error',
       error: ENABLE_ERROR,
@@ -565,6 +770,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'error',
       error: ENABLE_ERROR,
@@ -599,6 +805,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'error',
       error: ENABLE_ERROR,
@@ -637,6 +844,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'error',
       error: DISABLE_ERROR,
@@ -682,16 +890,19 @@ describe('createNoiseSuppressionController', () => {
     await waitFor(() => controller.getSnapshot().status === 'on');
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'on',
       error: null,
     });
     expect(snapshots.slice(snapshotCountBeforeRetry)).not.toContainEqual({
+      provider: 'krisp',
       requested: false,
       status: 'error',
       error: ENABLE_ERROR,
     });
     expect(snapshots.slice(snapshotCountBeforeRetry)).not.toContainEqual({
+      provider: 'krisp',
       requested: true,
       status: 'error',
       error: ENABLE_ERROR,
@@ -712,6 +923,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(true);
 
     expect(controller.getSnapshot()).toMatchObject({
+      provider: 'krisp',
       requested: false,
       status: 'error',
     });
@@ -737,6 +949,7 @@ describe('createNoiseSuppressionController', () => {
     controller.setMicrophone(asTrack(track), false);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'waiting',
       error: null,
@@ -905,6 +1118,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(false);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'off',
       error: null,
@@ -935,6 +1149,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(false);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'error',
       error: DISABLE_ERROR,
@@ -945,6 +1160,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(false);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'off',
       error: null,
@@ -973,6 +1189,7 @@ describe('createNoiseSuppressionController', () => {
     await waitFor(() => controller.getSnapshot().status === 'error');
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'error',
       error: ENABLE_ERROR,
@@ -1013,11 +1230,13 @@ describe('createNoiseSuppressionController', () => {
     await waitFor(() => controller.getSnapshot().status === 'on');
 
     expect(snapshots.slice(snapshotCountBeforeRetry)).not.toContainEqual({
+      provider: 'krisp',
       requested: false,
       status: 'error',
       error: ENABLE_ERROR,
     });
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'on',
       error: null,
@@ -1049,6 +1268,7 @@ describe('createNoiseSuppressionController', () => {
     await settle();
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'on',
       error: null,
@@ -1089,6 +1309,7 @@ describe('createNoiseSuppressionController', () => {
       vi.fn<() => Promise<KrispModule>>(),
     );
     expect(fresh.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'off',
       error: null,
@@ -1122,6 +1343,7 @@ describe('createNoiseSuppressionController', () => {
     await enabling;
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: true,
       status: 'waiting',
       error: null,
@@ -1133,6 +1355,7 @@ describe('createNoiseSuppressionController', () => {
     await controller.setEnabled(false);
 
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'off',
       error: null,
@@ -1171,6 +1394,7 @@ describe('createNoiseSuppressionController', () => {
     expect(track.stopProcessor).toHaveBeenCalledTimes(1);
     expect(track.getProcessor()).toBeUndefined();
     expect(controller.getSnapshot()).toEqual({
+      provider: 'krisp',
       requested: false,
       status: 'off',
       error: null,

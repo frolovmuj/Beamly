@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-06 — Second suppression provider switch
+
+**Decision.** Audio settings contain two switches, first `Krisp`, then `DeepFilterNet`. Both start off on room entry. Enabling either selects it exclusively: stop the old processor before attaching the new one. Preserve the selected provider while muted and across device restarts; if cleanup fails, retain the actual old provider with a retryable error instead of reporting the new one active.
+
+**Implementation.** Keep Krisp BVC unchanged. DeepFilterNet uses pinned `@lofcz/deepfilternet-web@0.1.0`, with embedded model weights in a roughly 34 MB WASM served by the app and loaded only when selected for an enabled microphone. Use a LiveKit adapter, a locally attributed worklet with explicit ready/error/disposal messages, and initial attenuation limit 80 dB. No API key, audio uploads, paid service or backend change. The original candidate `deepfilternet3-noise-filter@1.3.0` was rejected because its asset CDN returned 403 and initialization errors could silently bypass processing.
+
+**Verification.** Automated controller/adapter tests, typecheck and production build pass; a VM check runs the actual bundled WASM in the vendored worklet, receives ready, processes 80 blocks with finite output and receives disposed. Browser smoke was attempted but could not complete while native browser control was interrupted by active user interaction. Actual two-client listening on the user's HyperX remains unverified. DeepFilterNet is noise suppression, not a guarantee of separating overlapping voices. Spec: `docs/superpowers/specs/2026-12-06-deepfilter-switch-design.md`.
+
 ## 2026-12-06 — Room audio settings and Krisp background voices
 
 **Decision.** Add a gear between chat and leave opening `Настройки` with one `Аудио` tab and `Подавление фоновых голосов`. Use the browser integration `@livekit/krisp-noise-filter@0.4.6` with `useBVC: true`, loaded only when requested for an enabled local microphone. Default off on each room entry; no persisted preferences. Preserve intent across dialog closure, mute/unmute and microphone changes within the mounted room. Processing affects only the outbound microphone. No backend, account billing or existing room-selection changes.

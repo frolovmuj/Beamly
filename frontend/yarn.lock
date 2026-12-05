@@ -1106,6 +1106,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@lofcz/deepfilternet-web@npm:0.1.0":
+  version: 0.1.0
+  resolution: "@lofcz/deepfilternet-web@npm:0.1.0"
+  checksum: 10c0/40edb3a71d9147d28353c14797da9c767cb22f630c3aa6ed3664177d973cf7377c33b4dd0f7d2c7cf989ed27d83be05b0db43ead9dea5886deb92eb57ebddbfa
+  languageName: node
+  linkType: hard
+
 "@mjackson/node-fetch-server@npm:^0.2.0":
   version: 0.2.0
   resolution: "@mjackson/node-fetch-server@npm:0.2.0"
@@ -3638,6 +3645,7 @@ __metadata:
     "@hookform/resolvers": "npm:^5.9.1"
     "@livekit/components-react": "npm:2.9.25"
     "@livekit/krisp-noise-filter": "npm:0.4.6"
+    "@lofcz/deepfilternet-web": "npm:0.1.0"
     "@paper-design/shaders-react": "npm:^0.0.82"
     "@react-router/dev": "npm:7.15.1"
     "@react-router/node": "npm:7.15.1"

@@ -42,6 +42,10 @@ A gear between chat and leave opens a closed-by-default modal with the `Ауди
 
 Design and acceptance checks: [noise suppression design](../superpowers/specs/2026-12-05-noise-suppression-design.md). Real two-client listening, device/browser compatibility, actual modal keyboard interactions and Cloud feature entitlement remain unverified in this implementation session. Automated controller tests do not establish acoustic effectiveness.
 
+## Second audio switch (2026-12-06)
+
+The Audio dialog now has `Krisp` followed by `DeepFilterNet`. Only one may be active; selecting another first cleans up the old processor. Both default off and preferences remain connection-local. DeepFilterNet runs locally using `@lofcz/deepfilternet-web@0.1.0`; its bundled WASM/model is downloaded from this app only on activation. No paid API/key. Preserve loading, unsupported/error handling, muted waiting and device lifecycle behavior. Actual HyperX/background-voice effectiveness still requires a real listening comparison; this is not a promise of target-speaker isolation. See [second-switch design](../superpowers/specs/2026-12-06-deepfilter-switch-design.md).
+
 ## Existing room acceptance
 
 Two people on desktop see each other. The active speaker becomes the large tile without flicker. Screen share takes the center. Microphone and camera selection works. The redesigned room matches the reference on a single participant; side participants use a separate column. Chat closed by default.
