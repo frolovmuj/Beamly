@@ -1,9 +1,12 @@
-import { type LocalAudioTrack, TrackEvent } from 'livekit-client';
+import { type AudioProcessorOptions, type LocalAudioTrack, TrackEvent } from 'livekit-client';
 
 export type NoiseSuppressionStatus =
   'off' | 'waiting' | 'loading' | 'on' | 'unsupported' | 'error';
 
+export type NoiseSuppressionProvider = 'krisp' | 'deepfilter';
+
 export type NoiseSuppressionSnapshot = Readonly<{
+  provider: NoiseSuppressionProvider;
   requested: boolean;
   status: NoiseSuppressionStatus;
   error: string | null;
@@ -14,7 +17,20 @@ export type KrispModule = Pick<
   'KrispNoiseFilter' | 'isKrispNoiseFilterSupported'
 >;
 
-type KrispProcessor = ReturnType<KrispModule['KrispNoiseFilter']>;
+type NoiseFilterProcessor = {
+  name: string;
+  processedTrack?: MediaStreamTrack;
+  init(opts: AudioProcessorOptions): Promise<void>;
+  restart(opts: AudioProcessorOptions): Promise<void>;
+  destroy(): Promise<void>;
+  setEnabled(enabled: boolean): Promise<boolean | undefined>;
+  isEnabled(): boolean;
+};
+
+type NoiseFilterModule = {
+  isSupported(): boolean;
+  createProcessor(): NoiseFilterProcessor;
+};
 
 type EventKind = 'restart' | 'ended' | 'processor-update' | 'feature-update';
 
@@ -23,6 +39,7 @@ const DISABLE_ERROR = 'Не удалось выключить подавлени
 const UNSUPPORTED_ERROR = 'В этом браузере функция недоступна';
 
 const OFF_SNAPSHOT: NoiseSuppressionSnapshot = Object.freeze({
+  provider: 'krisp',
   requested: false,
   status: 'off',
   error: null,
@@ -31,8 +48,26 @@ const OFF_SNAPSHOT: NoiseSuppressionSnapshot = Object.freeze({
 const defaultLoadModule = (): Promise<KrispModule> =>
   import('@livekit/krisp-noise-filter');
 
+const defaultLoadDeepFilterModule = async (): Promise<NoiseFilterModule> => {
+  const { createDeepFilterProcessor, isDeepFilterSupported } =
+    await import('./noise-suppression-providers');
+  return {
+    isSupported: isDeepFilterSupported,
+    createProcessor: createDeepFilterProcessor,
+  };
+};
+
+const asFilterModule = (module: KrispModule | NoiseFilterModule): NoiseFilterModule =>
+  'createProcessor' in module
+    ? module
+    : {
+        isSupported: module.isKrispNoiseFilterSupported,
+        createProcessor: () => module.KrispNoiseFilter({ useBVC: true }),
+      };
+
 export function createNoiseSuppressionController(
   loadModule: () => Promise<KrispModule> = defaultLoadModule,
+  loadDeepFilterModule: () => Promise<NoiseFilterModule | KrispModule> = defaultLoadDeepFilterModule,
 ) {
   let snapshot: NoiseSuppressionSnapshot = OFF_SNAPSHOT;
   const listeners = new Set<() => void>();
@@ -41,15 +76,17 @@ export function createNoiseSuppressionController(
   let disposePromise: Promise<void> | undefined;
 
   let requested = false;
+  let selectedProvider: NoiseSuppressionProvider = 'krisp';
   let track: LocalAudioTrack | undefined;
   let microphoneEnabled = false;
   let trackEnded = false;
 
-  let processor: KrispProcessor | undefined;
+  let processor: NoiseFilterProcessor | undefined;
+  const processorProviders = new WeakMap<object, NoiseSuppressionProvider>();
   let activationConfirmed = false;
   const destroyedProcessors = new WeakSet<object>();
 
-  let modulePromise: Promise<KrispModule> | undefined;
+  const modulePromises: Partial<Record<NoiseSuppressionProvider, Promise<NoiseFilterModule>>> = {};
   let generation = 0;
   let mutation: Promise<void> = Promise.resolve();
 
@@ -73,13 +110,14 @@ export function createNoiseSuppressionController(
   ): void => {
     if (
       snapshot.requested === nextRequested &&
+      snapshot.provider === selectedProvider &&
       snapshot.status === status &&
       snapshot.error === error
     ) {
       return;
     }
 
-    snapshot = Object.freeze({ requested: nextRequested, status, error });
+    snapshot = Object.freeze({ provider: selectedProvider, requested: nextRequested, status, error });
     for (const listener of [...listeners]) {
       try {
         listener();
@@ -105,7 +143,7 @@ export function createNoiseSuppressionController(
 
   const isAttachedTo = (
     expectedTrack: LocalAudioTrack | undefined,
-    expectedProcessor: KrispProcessor | undefined,
+    expectedProcessor: NoiseFilterProcessor | undefined,
   ): boolean => {
     if (!expectedTrack || !expectedProcessor) return false;
 
@@ -118,18 +156,19 @@ export function createNoiseSuppressionController(
 
   const isProcessingActive = (
     expectedTrack: LocalAudioTrack,
-    expectedProcessor: KrispProcessor,
+    expectedProcessor: NoiseFilterProcessor,
   ): boolean => {
     try {
       return (
-        expectedProcessor.isEnabled() || expectedTrack.enhancedNoiseCancellation
+        expectedProcessor.isEnabled() ||
+        (processorProviders.get(expectedProcessor) === 'krisp' && expectedTrack.enhancedNoiseCancellation)
       );
     } catch {
       return false;
     }
   };
 
-  const isDestroyed = (candidate: KrispProcessor): boolean =>
+  const isDestroyed = (candidate: NoiseFilterProcessor): boolean =>
     destroyedProcessors.has(candidate);
 
   /**
@@ -139,7 +178,7 @@ export function createNoiseSuppressionController(
    */
   const releaseProcessor = async (
     expectedTrack: LocalAudioTrack | undefined,
-    expectedProcessor: KrispProcessor,
+    expectedProcessor: NoiseFilterProcessor,
     destroyUnattached = true,
   ): Promise<boolean> => {
     if (isDestroyed(expectedProcessor)) return true;
@@ -170,16 +209,18 @@ export function createNoiseSuppressionController(
     }
   };
 
-  const getModule = async (): Promise<KrispModule> => {
-    if (!modulePromise) {
-      modulePromise = Promise.resolve().then(loadModule);
+  const getModule = async (provider: NoiseSuppressionProvider): Promise<NoiseFilterModule> => {
+    if (!modulePromises[provider]) {
+      const load: () => Promise<KrispModule | NoiseFilterModule> =
+        provider === 'krisp' ? loadModule : loadDeepFilterModule;
+      modulePromises[provider] = Promise.resolve().then(load).then(asFilterModule);
     }
 
     try {
-      return await modulePromise;
+      return await modulePromises[provider]!;
     } catch (error) {
       // A failed import must be retryable.
-      modulePromise = undefined;
+      modulePromises[provider] = undefined;
       throw error;
     }
   };
@@ -229,7 +270,7 @@ export function createNoiseSuppressionController(
   const activateAttached = async (
     token: number,
     expectedTrack: LocalAudioTrack,
-    expectedProcessor: KrispProcessor,
+    expectedProcessor: NoiseFilterProcessor,
   ): Promise<void> => {
     if (
       !isCurrent(token, expectedTrack) ||
@@ -289,9 +330,9 @@ export function createNoiseSuppressionController(
   ): Promise<void> => {
     if (!isCurrent(token, expectedTrack) || !requested) return;
 
-    let krisp: KrispModule;
+    let filterModule: NoiseFilterModule;
     try {
-      krisp = await getModule();
+      filterModule = await getModule(selectedProvider);
     } catch {
       if (isCurrent(token, expectedTrack) && requested) {
         await failEnable();
@@ -303,7 +344,7 @@ export function createNoiseSuppressionController(
 
     let supported: boolean;
     try {
-      supported = krisp.isKrispNoiseFilterSupported();
+      supported = filterModule.isSupported();
     } catch {
       if (isCurrent(token, expectedTrack) && requested) {
         await failEnable();
@@ -321,9 +362,9 @@ export function createNoiseSuppressionController(
       return;
     }
 
-    let nextProcessor: KrispProcessor;
+    let nextProcessor: NoiseFilterProcessor;
     try {
-      nextProcessor = krisp.KrispNoiseFilter({ useBVC: true });
+      nextProcessor = filterModule.createProcessor();
     } catch {
       if (isCurrent(token, expectedTrack) && requested) {
         await failEnable();
@@ -353,6 +394,7 @@ export function createNoiseSuppressionController(
     }
 
     processor = nextProcessor;
+    processorProviders.set(nextProcessor, selectedProvider);
 
     try {
       await expectedTrack.setProcessor(nextProcessor);
@@ -405,6 +447,20 @@ export function createNoiseSuppressionController(
       : undefined;
 
     if (attachedProcessor) {
+      const owner = processorProviders.get(attachedProcessor);
+      if (owner && owner !== selectedProvider) {
+        const released = await releaseProcessor(expectedTrack, attachedProcessor, false);
+        if (!isCurrent(token, expectedTrack) || !requested) return;
+        if (!released) {
+          selectedProvider = owner;
+          requested = true;
+          replaceSnapshot(true, 'error', DISABLE_ERROR);
+          return;
+        }
+        if (processor === attachedProcessor) processor = undefined;
+        await activateFresh(token, expectedTrack);
+        return;
+      }
       await activateAttached(token, expectedTrack, attachedProcessor);
       return;
     }
@@ -479,6 +535,8 @@ export function createNoiseSuppressionController(
 
     if (
       kind === 'feature-update' &&
+      currentProcessor &&
+      processorProviders.get(currentProcessor) === 'krisp' &&
       attached &&
       currentProcessor &&
       !eventTrack.enhancedNoiseCancellation &&
@@ -517,6 +575,8 @@ export function createNoiseSuppressionController(
     if (
       kind === 'processor-update' &&
       attached &&
+      currentProcessor &&
+      processorProviders.get(currentProcessor) === 'krisp' &&
       activationConfirmed &&
       snapshot.status === 'on'
     ) {
@@ -669,8 +729,51 @@ export function createNoiseSuppressionController(
     }
   };
 
-  const setEnabled = async (enabled: boolean): Promise<void> => {
+  const switchProvider = async (provider: NoiseSuppressionProvider): Promise<void> => {
+    if (disposed || provider === selectedProvider) return;
+    const previousProvider = selectedProvider;
+    const expectedTrack = track;
+    selectedProvider = provider;
+    requested = true;
+    activationConfirmed = false;
+    generation += 1;
+    const token = generation;
+    replaceSnapshot(true, hasEnabledMicrophone() ? 'loading' : 'waiting', null);
+    await enqueue(async () => {
+      if (!isCurrent(token, expectedTrack) || !requested) return;
+      const currentProcessor = processor;
+      if (currentProcessor) {
+        const released = await releaseProcessor(expectedTrack, currentProcessor, false);
+        if (!isCurrent(token, expectedTrack) || !requested) return;
+        if (!released) {
+          selectedProvider = previousProvider;
+          requested = true;
+          replaceSnapshot(true, 'error', DISABLE_ERROR);
+          return;
+        }
+        if (processor === currentProcessor) processor = undefined;
+      }
+      if (!isCurrent(token, expectedTrack) || !requested) return;
+      selectedProvider = provider;
+      if (!hasEnabledMicrophone()) {
+        replaceSnapshot(true, 'waiting', null);
+        return;
+      }
+      replaceSnapshot(true, 'loading', null);
+      await startActivation(token, expectedTrack!);
+    });
+  };
+
+  const setEnabled = async (
+    enabled: boolean,
+    provider: NoiseSuppressionProvider = selectedProvider,
+  ): Promise<void> => {
     if (disposed) return;
+
+    if (enabled && provider !== selectedProvider) {
+      await switchProvider(provider);
+      return;
+    }
 
     if (enabled) {
       if (snapshot.status === 'unsupported') {

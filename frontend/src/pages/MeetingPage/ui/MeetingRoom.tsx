@@ -110,7 +110,7 @@ function RoomBody({
           onOpenChange={setSettingsOpen}
           triggerRef={settingsTriggerRef}
           snapshot={snapshot}
-          onEnabledChange={(enabled) => void setEnabled(enabled)}
+          onEnabledChange={(provider, enabled) => void setEnabled(enabled, provider)}
         />
       </div>
     </>

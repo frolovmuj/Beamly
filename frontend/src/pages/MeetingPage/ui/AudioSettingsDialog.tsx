@@ -5,7 +5,10 @@ import { Switch } from '@base-ui/react/switch';
 import { Tabs } from '@base-ui/react/tabs';
 import { AudioLines, X } from 'lucide-react';
 
-import type { NoiseSuppressionSnapshot } from '../model/noise-suppression-controller';
+import type {
+  NoiseSuppressionProvider,
+  NoiseSuppressionSnapshot,
+} from '../model/noise-suppression-controller';
 
 const ENABLE_ERROR = 'Не удалось включить подавление голосов. Попробуйте ещё раз.';
 const UNSUPPORTED_ERROR = 'В этом браузере функция недоступна';
@@ -32,7 +35,7 @@ export type AudioSettingsDialogProps = {
   onOpenChange(open: boolean): void;
   triggerRef: RefObject<HTMLButtonElement | null>;
   snapshot: NoiseSuppressionSnapshot;
-  onEnabledChange(enabled: boolean): void;
+  onEnabledChange(provider: NoiseSuppressionProvider, enabled: boolean): void;
 };
 
 export function AudioSettingsDialog({
@@ -42,8 +45,44 @@ export function AudioSettingsDialog({
   snapshot,
   onEnabledChange,
 }: AudioSettingsDialogProps) {
-  const disabled =
-    snapshot.status === 'loading' || snapshot.status === 'unsupported';
+  const renderFilter = (
+    provider: NoiseSuppressionProvider,
+    title: string,
+    description: string,
+  ) => {
+    const active = snapshot.provider === provider;
+    const rowSnapshot = active
+      ? snapshot
+      : { provider, requested: false, status: 'off' as const, error: null };
+    const disabled = rowSnapshot.status === 'loading' || rowSnapshot.status === 'unsupported';
+    const titleId = `meeting-settings-${provider}-title`;
+    const descriptionId = `meeting-settings-${provider}-description`;
+    const statusId = `meeting-settings-${provider}-status`;
+
+    return (
+      <div className="meeting-settings-setting" key={provider}>
+        <div className="meeting-settings-copy">
+          <h2 id={titleId} className="meeting-settings-setting-title">{title}</h2>
+          <p id={descriptionId} className="meeting-settings-setting-description">{description}</p>
+        </div>
+        <div className="meeting-settings-switch-block">
+          <Switch.Root
+            className="meeting-settings-switch"
+            checked={rowSnapshot.requested}
+            disabled={disabled}
+            aria-labelledby={titleId}
+            aria-describedby={`${descriptionId} ${statusId}`}
+            onCheckedChange={(enabled) => onEnabledChange(provider, enabled)}
+          >
+            <Switch.Thumb className="meeting-settings-switch-thumb" />
+          </Switch.Root>
+          <span id={statusId} className="meeting-settings-status" role="status" aria-live="polite" data-on={rowSnapshot.status === 'on'}>
+            {statusText(rowSnapshot)}
+          </span>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -88,45 +127,10 @@ export function AudioSettingsDialog({
               </Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="audio" className="meeting-settings-body">
-              <div className="meeting-settings-setting">
-                <div className="meeting-settings-copy">
-                  <h2
-                    id="meeting-settings-suppression-title"
-                    className="meeting-settings-setting-title"
-                  >
-                    Подавление фоновых голосов
-                  </h2>
-                  <p
-                    id="meeting-settings-suppression-description"
-                    className="meeting-settings-setting-description"
-                  >
-                    Приглушает постороннюю речь рядом с вами, чтобы собеседники лучше
-                    слышали ваш голос.
-                  </p>
-                </div>
-                <div className="meeting-settings-switch-block">
-                  <Switch.Root
-                    className="meeting-settings-switch"
-                    checked={snapshot.requested}
-                    disabled={disabled}
-                    aria-labelledby="meeting-settings-suppression-title"
-                    aria-describedby="meeting-settings-suppression-description meeting-settings-suppression-status"
-                    onCheckedChange={onEnabledChange}
-                  >
-                    <Switch.Thumb className="meeting-settings-switch-thumb" />
-                  </Switch.Root>
-                  <span
-                    id="meeting-settings-suppression-status"
-                    className="meeting-settings-status"
-                    role="status"
-                    aria-live="polite"
-                    data-on={snapshot.status === 'on'}
-                  >
-                    {statusText(snapshot)}
-                  </span>
-                </div>
-              </div>
+              {renderFilter('krisp', 'Krisp', 'Подавление фоновых голосов и шума.')}
               <div className="meeting-settings-brand">На базе Krisp</div>
+              {renderFilter('deepfilter', 'DeepFilterNet', 'Бесплатное ИИ-шумоподавление на вашем устройстве.')}
+              <div className="meeting-settings-brand">На базе DeepFilterNet</div>
             </Tabs.Panel>
           </Tabs.Root>
         </Dialog.Popup>

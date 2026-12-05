@@ -20,6 +20,7 @@
     "@hookform/resolvers": "^5.9.1",
     "@livekit/components-react": "2.9.25",
     "@livekit/krisp-noise-filter": "0.4.6",
+    "@lofcz/deepfilternet-web": "0.1.0",
     "@paper-design/shaders-react": "^0.0.82",
     "@react-router/node": "7.15.1",
     "@react-router/serve": "7.15.1",
