@@ -1,13 +1,15 @@
 import {
-  useIsSpeaking,
-  VideoTrack,
   type TrackReference,
   type TrackReferenceOrPlaceholder,
+  VideoTrack,
+  useIsSpeaking,
 } from '@livekit/components-react';
-import { Track, type Participant } from 'livekit-client';
-import { MicOff, User } from 'lucide-react';
+import { type Participant, Track } from 'livekit-client';
+import { Maximize2, MicOff, Minimize2, User } from 'lucide-react';
 
-function publishedTrack(track?: TrackReferenceOrPlaceholder): TrackReference | undefined {
+function publishedTrack(
+  track?: TrackReferenceOrPlaceholder,
+): TrackReference | undefined {
   if (track?.publication?.track && !track.publication.isMuted) {
     return track as TrackReference;
   }
@@ -20,20 +22,27 @@ export function ParticipantTile({
   track,
   fit,
   variant,
+  pinned = false,
+  onTogglePin,
 }: {
   participant: Participant;
   track?: TrackReferenceOrPlaceholder;
   fit: 'cover' | 'contain';
   variant: 'stage' | 'card';
+  pinned?: boolean;
+  onTogglePin?: () => void;
 }) {
   const name = participant.name || participant.identity;
   const video = publishedTrack(track);
   const mirror = participant.isLocal && video?.source === Track.Source.Camera;
   const isSpeaking = useIsSpeaking(participant);
   const stage = variant === 'stage';
+  const pinLabel = `${pinned ? 'Свернуть' : 'Развернуть'} плитку: ${name}`;
 
   const videoFit =
-    fit === 'cover' ? 'h-full w-full object-cover' : 'h-full w-full bg-black/40 object-contain';
+    fit === 'cover'
+      ? 'h-full w-full object-cover'
+      : 'h-full w-full bg-black/40 object-contain';
 
   const root = stage
     ? 'participant-tile participant-tile--stage absolute inset-0 rounded-3xl'
@@ -61,6 +70,22 @@ export function ParticipantTile({
           </div>
         </div>
       )}
+      {onTogglePin ? (
+        <button
+          type="button"
+          className={`absolute top-2 right-2 z-20 flex touch-manipulation items-center justify-center rounded-full border border-white/10 bg-black/60 text-white transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${stage ? 'size-11' : 'size-9'}`}
+          aria-label={pinLabel}
+          title={pinLabel}
+          aria-pressed={pinned}
+          onClick={onTogglePin}
+        >
+          {pinned ? (
+            <Minimize2 aria-hidden className="size-4" />
+          ) : (
+            <Maximize2 aria-hidden className="size-4" />
+          )}
+        </button>
+      ) : null}
       <div className={chip}>
         {participant.isMicrophoneEnabled ? null : (
           <MicOff className={stage ? 'size-3.5 shrink-0' : 'size-3 shrink-0'} />

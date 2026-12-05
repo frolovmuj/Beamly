@@ -3,7 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react';
+import { Track } from 'livekit-client';
 
+import { resolvePinnedTile, togglePinnedTile } from '@shared/lib/pinned-tile';
+import type { MainTile } from '@shared/lib/select-main-speaker';
 import { meetingStageStore } from '@shared/meeting/meeting-stage-store';
 
 import { CallTimer } from './CallTimer';
@@ -11,18 +14,45 @@ import { ChatPanel } from './ChatPanel';
 import { ControlCapsule } from './ControlCapsule';
 import { RoomStage } from './RoomStage';
 import { SideParticipants } from './SideParticipants';
+import './meeting-room.css';
 import { useSpeakerSelection } from './use-speaker-selection';
 
-import './meeting-room.css';
-
-const ROOM_FONT_FAMILY = "'Fredoka Variable', 'Inter Variable', system-ui, sans-serif";
+const ROOM_FONT_FAMILY =
+  "'Fredoka Variable', 'Inter Variable', system-ui, sans-serif";
 const TOP_GLOW =
   'radial-gradient(ellipse 60% 32% at 40% 0%, rgba(255,255,255,.07), rgba(255,255,255,0) 100%)';
 
-function RoomBody({ onLeave, startedAt }: { onLeave: () => void; startedAt: number | null }) {
+function RoomBody({
+  onLeave,
+  startedAt,
+}: {
+  onLeave: () => void;
+  startedAt: number | null;
+}) {
   const { selection, participants, tracks } = useSpeakerSelection();
+  const [pinnedTile, setPinnedTile] = useState<MainTile>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const toggleChat = () => setChatOpen((open) => !open);
+  const validPin = resolvePinnedTile(
+    pinnedTile,
+    participants.map((participant) => participant.identity),
+    tracks.flatMap((track) =>
+      track.source === Track.Source.ScreenShare && track.publication
+        ? [track.publication.trackSid]
+        : [],
+    ),
+  );
+
+  if (pinnedTile && !validPin) {
+    setPinnedTile(null);
+  }
+
+  const renderedSelection = validPin
+    ? { ...selection, main: validPin, side: [] }
+    : selection;
+  const mainTile = renderedSelection.main;
+  const togglePin = (target: NonNullable<MainTile>) =>
+    setPinnedTile((current) => togglePinnedTile(current, target));
 
   return (
     <>
@@ -34,26 +64,38 @@ function RoomBody({ onLeave, startedAt }: { onLeave: () => void; startedAt: numb
           </div>
           <RoomStage
             className="min-h-0 flex-1"
-            selection={selection}
+            selection={renderedSelection}
             participants={participants}
             tracks={tracks}
+            pinned={validPin !== null}
+            onTogglePin={mainTile ? () => togglePin(mainTile) : undefined}
           />
-          <SideParticipants
-            layout="strip"
-            className="lg:hidden"
-            identities={selection.side}
-            participants={participants}
-            tracks={tracks}
+          {!validPin ? (
+            <SideParticipants
+              layout="strip"
+              className="lg:hidden"
+              identities={renderedSelection.side}
+              participants={participants}
+              tracks={tracks}
+              onTogglePin={(identity) => togglePin({ kind: 'camera', identity })}
+            />
+          ) : null}
+          <ControlCapsule
+            onLeave={onLeave}
+            chatOpen={chatOpen}
+            onToggleChat={toggleChat}
           />
-          <ControlCapsule onLeave={onLeave} chatOpen={chatOpen} onToggleChat={toggleChat} />
         </div>
-        <SideParticipants
-          layout="rail"
-          className="hidden lg:flex"
-          identities={selection.side}
-          participants={participants}
-          tracks={tracks}
-        />
+        {!validPin ? (
+          <SideParticipants
+            layout="rail"
+            className="hidden lg:flex"
+            identities={renderedSelection.side}
+            participants={participants}
+            tracks={tracks}
+            onTogglePin={(identity) => togglePin({ kind: 'camera', identity })}
+          />
+        ) : null}
         <ChatPanel open={chatOpen} onClose={() => setChatOpen(false)} />
       </div>
     </>
@@ -83,7 +125,11 @@ export function MeetingRoom({
       className="meeting-room fixed inset-0 z-50 h-dvh overflow-hidden bg-[#0a0a0a] font-medium tracking-[.01em] text-white"
       style={{ fontFamily: ROOM_FONT_FAMILY }}
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: TOP_GLOW }} />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{ background: TOP_GLOW }}
+      />
       <LiveKitRoom
         serverUrl={livekitUrl}
         token={token}

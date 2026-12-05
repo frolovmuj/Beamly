@@ -9,19 +9,23 @@ export function SideParticipants({
   participants,
   tracks,
   layout,
+  onTogglePin,
   className = '',
 }: {
   identities: readonly string[];
   participants: readonly Participant[];
   tracks: readonly TrackReferenceOrPlaceholder[];
   layout: 'rail' | 'strip';
+  onTogglePin?: (identity: string) => void;
   className?: string;
 }) {
   if (identities.length === 0) {
     return null;
   }
 
-  const byIdentity = new Map(participants.map((participant) => [participant.identity, participant]));
+  const byIdentity = new Map(
+    participants.map((participant) => [participant.identity, participant]),
+  );
 
   const tiles = identities.map((identity) => {
     const participant = byIdentity.get(identity);
@@ -36,6 +40,7 @@ export function SideParticipants({
         track={findCamera(tracks, identity)}
         fit="cover"
         variant="card"
+        onTogglePin={onTogglePin ? () => onTogglePin(identity) : undefined}
       />
     );
 
