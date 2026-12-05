@@ -14,11 +14,15 @@ export function RoomStage({
   selection,
   participants,
   tracks,
+  pinned,
+  onTogglePin,
   className = '',
 }: {
   selection: SpeakerSelection;
   participants: readonly Participant[];
   tracks: readonly TrackReferenceOrPlaceholder[];
+  pinned?: boolean;
+  onTogglePin?: () => void;
   className?: string;
 }) {
   const main = selection.main;
@@ -48,6 +52,8 @@ export function RoomStage({
           track={mainTrack}
           fit={main.kind === 'screen' ? 'contain' : 'cover'}
           variant="stage"
+          pinned={pinned}
+          onTogglePin={onTogglePin}
         />
       ) : null}
     </section>
