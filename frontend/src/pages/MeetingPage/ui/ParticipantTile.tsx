@@ -7,6 +7,8 @@ import {
 import { type Participant, Track } from 'livekit-client';
 import { Maximize2, MicOff, Minimize2, User } from 'lucide-react';
 
+import { QualityBars } from './QualityBars';
+
 function publishedTrack(
   track?: TrackReferenceOrPlaceholder,
 ): TrackReference | undefined {
@@ -90,6 +92,7 @@ export function ParticipantTile({
         {participant.isMicrophoneEnabled ? null : (
           <MicOff className={stage ? 'size-3.5 shrink-0' : 'size-3 shrink-0'} />
         )}
+        <QualityBars participant={participant} stage={stage} />
         <span className="truncate">{name}</span>
       </div>
     </div>
