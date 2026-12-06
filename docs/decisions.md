@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-12-06 — Concurrent screen shares
+
+**Decision.** The first (earliest observed) active screen share keeps the main stage. Other concurrently active shares render as tiles at the top of the side panel (desktop rail ≥1024px, mobile strip below), fitted whole (`object-contain`), each with the existing expand/pin button so the viewer can manually move one to the main stage. Pinning an extra share uses the existing local pin mechanism unchanged: while pinned the side panel stays hidden, a second press restores automatic layout, and the pin releases when the publication ends. When the earliest share ends, the next-earliest share automatically becomes the main tile. Camera/speaker selection rules are untouched; no backend or dependency changes.
+
+**Implementation.** `selectMainSpeaker` now keeps live shares sorted ascending by `publishedAt` (tie → smaller identity) and picks the first as `main`; the new `SpeakerSelection.extraShares` field carries the rest in the same order. `SideParticipants` takes `shares` + `onTogglePinScreen` and renders share tiles (via `findShare`) before camera tiles. `RoomBody` wires `extraShares` to both rail and strip and pins via `{ kind: 'screen', identity, trackSid }`.
+
+**Why.** User-reported: with two simultaneous shares, the second silently overrode the first on the stage and was unselectable, because the previous rule picked the newest share and the side panel showed only cameras.
+
+**Supersedes.** The "newest share is main" rule in the 2026-11-14 meeting room stage decision and its restatement in the 2026-11-12 LiveKit rooms decision; speaker priority and hold rules there still apply.
+
+**Verification.** `yarn --cwd frontend typecheck`, `yarn --cwd frontend test` (143 passed), `yarn --cwd frontend build` pass. Not verified: real two-client simultaneous sharing in a live room.
+
 ## 2026-12-06 — Connection quality indicators
 
 **Decision.** Every participant tile in the meeting room shows a three-bar connection quality icon with a tooltip, including the local participant's own tile. The level is LiveKit's server-computed `participant.connectionQuality` ('excellent' | 'good' | 'poor' | 'unknown'), refreshed via `ParticipantEvent.ConnectionQualityChanged`; no custom `getStats`, no backend change, no new dependencies. Presentation: excellent → 3 green bars, good → 2 green bars, poor → 1 red bar, unknown → not rendered. The livekit-only transient `'lost'` value is presented as `poor`. Bars sit in the name chip between the mic-off icon and the name, so stage tiles, the side rail and the mobile strip get them through `ParticipantTile` unchanged. The tooltip is Base UI (`@base-ui/react/tooltip`, installed but previously unused) with Russian labels («Качество связи: отличное / хорошее / плохое»), trigger is a non-interactive span, delay 300 ms. No summary pill near the timer (user's choice): the own-tile indicator is the only view of one's own connection.
