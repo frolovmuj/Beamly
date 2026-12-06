@@ -1,5 +1,19 @@
 # Decisions
 
+## 2026-12-06 — Connection quality indicators
+
+**Decision.** Every participant tile in the meeting room shows a three-bar connection quality icon with a tooltip, including the local participant's own tile. The level is LiveKit's server-computed `participant.connectionQuality` ('excellent' | 'good' | 'poor' | 'unknown'), refreshed via `ParticipantEvent.ConnectionQualityChanged`; no custom `getStats`, no backend change, no new dependencies. Presentation: excellent → 3 green bars, good → 2 green bars, poor → 1 red bar, unknown → not rendered. The livekit-only transient `'lost'` value is presented as `poor`. Bars sit in the name chip between the mic-off icon and the name, so stage tiles, the side rail and the mobile strip get them through `ParticipantTile` unchanged. The tooltip is Base UI (`@base-ui/react/tooltip`, installed but previously unused) with Russian labels («Качество связи: отличное / хорошее / плохое»), trigger is a non-interactive span, delay 300 ms. No summary pill near the timer (user's choice): the own-tile indicator is the only view of one's own connection.
+
+**Implementation.** Pure mapping in `shared/lib/connection-quality.ts` (DOM-free, node-testable; `toQualityLevel` normalizes raw values), tests in `connection-quality.test.ts`; `use-connection-quality.ts` hook subscribes to `ConnectionQualityChanged` and re-derives during render when the participant prop changes; `QualityBars.tsx` renders the SVG + tooltip and returns `null` for unknown. Pure CSS class fills, no `meeting-room.css` changes.
+
+**Why.** The user requested connection quality indicators for all participants plus their own, as bars with a tooltip. LiveKit already measures RTT/loss/jitter on the SFU and pushes the level, so a custom measurement would duplicate it.
+
+**Alternatives.** A summary pill next to the timer (rejected by user); `getStats`-based numeric details in the tooltip (out of scope); a native `title` fallback (not needed — the Base UI tooltip works via Portal); hysteresis on level changes (not needed unless flicker is observed).
+
+**Verification.** Frontend test (139 passed), typecheck and production build pass. Not verified: real multi-client quality downgrades in a live room. Spec: `docs/superpowers/specs/2026-12-06-connection-quality-design.md`.
+
+**Amendment (2026-12-06, user-reported).** The user saw indicators only on their own tile with a second client that published nothing. Confirmed from livekit-server (`pkg/rtc/room.go` `connectionQualityWorker`): the SFU sends each client its own quality plus the quality of participants **whose tracks that client is subscribed to**. A participant with no published tracks is never included, so their `connectionQuality` stays `unknown` and the bars stay hidden by design. Quality for such a participant is not observable client-side at all. Bars appear on a remote tile automatically once that participant publishes audio/video. No code change.
+
 ## 2026-12-06 — In-session emoji reactions
 
 **Decision.** Participants can send one of eight fixed emoji (👍 👎 ❤️ 😂 😮 😢 🎉 👏) from the control pill. A smile button sits between share and chat (the gear from the audio-settings decision stays after chat). Clicking it opens a small popover above the button; picking an emoji sends it and closes the popover.
