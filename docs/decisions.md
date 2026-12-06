@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-12-06 — Per-participant volume
+
+**Decision.** Every remote participant tile (stage, side rail, mobile strip) shows a volume button at its top-left, visually mirroring the existing pin button. Clicking it opens a small popover with a slider 0–100% (step 5) and a percent label; the icon is a crossed-out speaker at 0%. The control affects all remote audio of that participant (microphone and screen-share audio) for the current viewer only; the local participant's own tile has no control. Volumes live in memory for the current room session only: a rejoin resets everything to 100%. No persistence, no backend, no new dependencies.
+
+**Implementation.** `RemoteAudioTrack.setVolume` (livekit-client) stores the volume on the track object and re-applies it on every attach, so `RoomAudioRenderer` is untouched and a `ParticipantVolumeSync` observer applies per-identity volumes on top of it (skipping tracks already at the target, per-call try/catch). State is `participantVolumeStore` (MobX singleton next to `meeting-stage-store`; set/clamp/reset/snapshot). `TileVolumeControl` renders the button + Base UI `Popover` + Base UI `Slider` per the library's documented styling pattern. Reset on room unmount in `MeetingRoom`.
+
+**Why.** User requested per-participant loudness control; LiveKit already owns audio element attachment and exposes the volume API on the track, so a custom Web Audio graph or replacing `RoomAudioRenderer` would duplicate it.
+
+**Alternatives.** Custom `AudioRenderer`/Web Audio gain nodes (rejected: duplicates LiveKit volume persistence across attach cycles); persisted preferences (rejected: the room's other audio settings are also per-session); mute-only toggle (slider to 0 covers it with finer control).
+
+**Verification.** `yarn --cwd frontend typecheck`, `yarn --cwd frontend test` (148 passed), `yarn --cwd frontend build` pass. Store behavior covered by unit tests. Not verified: actual loudness change in a live room with two clients.
+
 ## 2026-12-06 — Concurrent screen shares
 
 **Decision.** The first (earliest observed) active screen share keeps the main stage. Other concurrently active shares render as tiles at the top of the side panel (desktop rail ≥1024px, mobile strip below), fitted whole (`object-contain`), each with the existing expand/pin button so the viewer can manually move one to the main stage. Pinning an extra share uses the existing local pin mechanism unchanged: while pinned the side panel stays hidden, a second press restores automatic layout, and the pin releases when the publication ends. When the earliest share ends, the next-earliest share automatically becomes the main tile. Camera/speaker selection rules are untouched; no backend or dependency changes.
