@@ -25,6 +25,7 @@ export type MainTile =
 export type SpeakerSelection = {
   main: MainTile;
   side: string[];
+  extraShares: ScreenShareView[];
   state: CameraState;
 };
 
@@ -114,23 +115,19 @@ function nextCameraState(input: {
   return { centerIdentity: input.state.centerIdentity, pending };
 }
 
-function newestShare(
+function liveShares(
   shares: readonly ScreenShareView[],
   participants: readonly ParticipantView[],
 ) {
-  const live = shares.filter((item) => hasIdentity(participants, item.identity));
+  return shares
+    .filter((item) => hasIdentity(participants, item.identity))
+    .sort((left, right) => {
+      if (left.publishedAt !== right.publishedAt) {
+        return left.publishedAt - right.publishedAt;
+      }
 
-  if (live.length === 0) {
-    return null;
-  }
-
-  return [...live].sort((left, right) => {
-    if (left.publishedAt !== right.publishedAt) {
-      return right.publishedAt - left.publishedAt;
-    }
-
-    return compareIdentity(left.identity, right.identity);
-  })[0];
+      return compareIdentity(left.identity, right.identity);
+    });
 }
 
 export function selectMainSpeaker(input: {
@@ -141,18 +138,20 @@ export function selectMainSpeaker(input: {
   state: CameraState;
 }): SpeakerSelection {
   const state = nextCameraState(input);
-  const share = newestShare(input.shares, input.participants);
+  const live = liveShares(input.shares, input.participants);
+  const share = live[0];
 
   if (share) {
     return {
       main: { kind: 'screen', identity: share.identity, trackSid: share.trackSid },
       side: byJoin(input.participants).map((participant) => participant.identity),
+      extraShares: live.slice(1),
       state,
     };
   }
 
   if (!state.centerIdentity) {
-    return { main: null, side: [], state };
+    return { main: null, side: [], extraShares: [], state };
   }
 
   return {
@@ -160,6 +159,7 @@ export function selectMainSpeaker(input: {
     side: byJoin(input.participants)
       .map((participant) => participant.identity)
       .filter((identity) => identity !== state.centerIdentity),
+    extraShares: [],
     state,
   };
 }
