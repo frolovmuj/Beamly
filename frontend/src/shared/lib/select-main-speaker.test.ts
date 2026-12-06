@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  SPEAKER_HOLD_MS,
   type CameraState,
   type ParticipantView,
+  SPEAKER_HOLD_MS,
   type ScreenShareView,
   emptyCameraState,
   selectMainSpeaker,
@@ -44,8 +44,8 @@ describe('selectMainSpeaker', () => {
     expect(selection.side).toEqual(['ada', 'bea']);
   });
 
-  it('keeps only the newest share and breaks a time tie by identity', () => {
-    const newest = selectMainSpeaker({
+  it('keeps the earliest share and breaks a time tie by identity', () => {
+    const earliest = selectMainSpeaker({
       now: 1_000,
       participants: [person('ada', 1), person('bea', 2)],
       shares: [share('ada', 100, 'old'), share('bea', 200, 'new')],
@@ -53,8 +53,13 @@ describe('selectMainSpeaker', () => {
       state: emptyCameraState,
     });
 
-    expect(newest.main).toEqual({ kind: 'screen', identity: 'bea', trackSid: 'new' });
-    expect(newest.side).toEqual(['ada', 'bea']);
+    expect(earliest.main).toEqual({
+      kind: 'screen',
+      identity: 'ada',
+      trackSid: 'old',
+    });
+    expect(earliest.extraShares).toEqual([share('bea', 200, 'new')]);
+    expect(earliest.side).toEqual(['ada', 'bea']);
 
     const tie = selectMainSpeaker({
       now: 1_000,
@@ -69,6 +74,112 @@ describe('selectMainSpeaker', () => {
       identity: 'ada',
       trackSid: 'ada-share',
     });
+    expect(tie.extraShares).toEqual([share('bea', 200, 'bea-share')]);
+  });
+
+  it('moves the main stage to the next-earliest share when the first one ends', () => {
+    const before = selectMainSpeaker({
+      now: 1_000,
+      participants: [person('ada', 1), person('bea', 2)],
+      shares: [share('ada', 100, 'first'), share('bea', 200, 'second')],
+      loudestIdentity: null,
+      state: emptyCameraState,
+    });
+
+    expect(before.main).toEqual({
+      kind: 'screen',
+      identity: 'ada',
+      trackSid: 'first',
+    });
+
+    const after = selectMainSpeaker({
+      now: 1_000,
+      participants: [person('ada', 1), person('bea', 2)],
+      shares: [share('bea', 200, 'second')],
+      loudestIdentity: null,
+      state: emptyCameraState,
+    });
+
+    expect(after.main).toEqual({
+      kind: 'screen',
+      identity: 'bea',
+      trackSid: 'second',
+    });
+    expect(after.extraShares).toEqual([]);
+  });
+
+  it('lists no extra shares without a second concurrent share', () => {
+    const none = selectMainSpeaker({
+      now: 1_000,
+      participants: [person('ada', 1)],
+      shares: [],
+      loudestIdentity: null,
+      state: emptyCameraState,
+    });
+
+    expect(none.extraShares).toEqual([]);
+
+    const single = selectMainSpeaker({
+      now: 1_000,
+      participants: [person('ada', 1)],
+      shares: [share('ada', 100, 'share-ada')],
+      loudestIdentity: null,
+      state: emptyCameraState,
+    });
+
+    expect(single.extraShares).toEqual([]);
+  });
+
+  it('ignores a dead participant in extra shares', () => {
+    const selection = selectMainSpeaker({
+      now: 1_000,
+      participants: [person('ada', 1), person('bea', 2)],
+      shares: [share('ada', 100, 'first'), share('ghost', 200, 'ghost-share')],
+      loudestIdentity: null,
+      state: emptyCameraState,
+    });
+
+    expect(selection.main).toEqual({
+      kind: 'screen',
+      identity: 'ada',
+      trackSid: 'first',
+    });
+    expect(selection.extraShares).toEqual([]);
+  });
+
+  it('orders extra shares by publish time and then identity', () => {
+    const selection = selectMainSpeaker({
+      now: 1_000,
+      participants: [person('ada', 1), person('bea', 2), person('cy', 3)],
+      shares: [
+        share('cy', 300, 'share-cy'),
+        share('bea', 200, 'share-bea'),
+        share('ada', 100, 'share-ada'),
+      ],
+      loudestIdentity: null,
+      state: emptyCameraState,
+    });
+
+    expect(selection.main).toEqual({
+      kind: 'screen',
+      identity: 'ada',
+      trackSid: 'share-ada',
+    });
+    expect(selection.extraShares).toEqual([
+      share('bea', 200, 'share-bea'),
+      share('cy', 300, 'share-cy'),
+    ]);
+
+    const tie = selectMainSpeaker({
+      now: 1_000,
+      participants: [person('ada', 1), person('bea', 2), person('cy', 3)],
+      shares: [share('cy', 200, 'cy'), share('bea', 200, 'bea')],
+      loudestIdentity: null,
+      state: emptyCameraState,
+    });
+
+    expect(tie.main).toEqual({ kind: 'screen', identity: 'bea', trackSid: 'bea' });
+    expect(tie.extraShares).toEqual([share('cy', 200, 'cy')]);
   });
 
   it('ignores a share whose participant is gone', () => {
@@ -122,13 +233,17 @@ describe('selectMainSpeaker', () => {
         loudestIdentity: null,
         state: emptyCameraState,
       }),
-    ).toEqual({ main: null, side: [], state: emptyCameraState });
+    ).toEqual({ main: null, side: [], extraShares: [], state: emptyCameraState });
   });
 
   it('chooses the earliest camera when nobody is speaking', () => {
     const selection = selectMainSpeaker({
       now: 0,
-      participants: [person('ada', 1, false), person('bea', 2, true), person('cy', 3, true)],
+      participants: [
+        person('ada', 1, false),
+        person('bea', 2, true),
+        person('cy', 3, true),
+      ],
       shares: [],
       loudestIdentity: null,
       state: emptyCameraState,

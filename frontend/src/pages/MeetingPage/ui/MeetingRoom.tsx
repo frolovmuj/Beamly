@@ -85,7 +85,15 @@ function RoomBody({
               identities={renderedSelection.side}
               participants={participants}
               tracks={tracks}
+              shares={renderedSelection.extraShares}
               onTogglePin={(identity) => togglePin({ kind: 'camera', identity })}
+              onTogglePinScreen={(share) =>
+                togglePin({
+                  kind: 'screen',
+                  identity: share.identity,
+                  trackSid: share.trackSid,
+                })
+              }
             />
           ) : null}
           <div className="relative">
@@ -108,7 +116,15 @@ function RoomBody({
             identities={renderedSelection.side}
             participants={participants}
             tracks={tracks}
+            shares={renderedSelection.extraShares}
             onTogglePin={(identity) => togglePin({ kind: 'camera', identity })}
+            onTogglePinScreen={(share) =>
+              togglePin({
+                kind: 'screen',
+                identity: share.identity,
+                trackSid: share.trackSid,
+              })
+            }
           />
         ) : null}
         <ChatPanel open={chatOpen} onClose={() => setChatOpen(false)} />
