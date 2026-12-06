@@ -1,84 +1,90 @@
 <div align="center">
 
-# Beamly
+# ✨ Beamly
 
-### A link. A conversation. Nothing in the way.
+### Одна ссылка. Живой разговор. Ничего лишнего.
 
-Browser-based video meetings with a speaker-focused layout, screen sharing, and realtime chat. Create a room, share the link, and let guests join without an account.
+Видеовстречи прямо в браузере: активный спикер в центре внимания, демонстрация экрана и чат в реальном времени. Создайте комнату, поделитесь ссылкой — гости подключатся без регистрации. 💜
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?style=flat-square&logo=nestjs&logoColor=white)](https://nestjs.com/)
 [![LiveKit](https://img.shields.io/badge/Powered_by-LiveKit-8B5CF6?style=flat-square)](https://livekit.io/)
 
-[Features](#features) · [Getting started](#getting-started) · [Tech stack](#tech-stack) · [Deployment](#deployment)
+[🎯 Возможности](#features) · [🚀 Быстрый старт](#getting-started) · [🛠️ Технологии](#tech-stack) · [☁️ Деплой](#deployment)
 
-<img src="docs/assets/beamly-demo.gif" alt="Beamly landing page with animated purple light rays and a Create meeting button" width="960" />
+<img src="docs/assets/beamly-demo.gif" alt="Главная страница Beamly: анимированные фиолетовые лучи и кнопка «Создать встречу»" width="960" />
 
-*An animated preview of the Beamly landing page, captured from the app.*
+*🎬 Главная страница Beamly — запись работающего приложения.*
 
 </div>
 
-## Meet Beamly
+## 👋 Знакомьтесь, Beamly
 
-Beamly keeps the meeting experience simple: a calm, dark interface, a large stage for the current speaker, and the controls you need within reach. The landing page sets the tone with animated purple light rays; inside a call, the focus stays on people and what they share.
+Beamly помогает сосредоточиться на разговоре: спокойный тёмный интерфейс, большая сцена для текущего спикера и нужные кнопки под рукой. На главной встречают анимированные фиолетовые лучи, а внутри комнаты всё внимание — людям и тому, чем они делятся.
 
-Sign in to host a meeting. Everyone else can open your link, enter a display name, and join directly in their browser.
+Войдите в аккаунт, чтобы создать встречу. Остальным достаточно открыть вашу ссылку, ввести имя и подключиться прямо из браузера. Без установки приложения и лишних шагов. 🔗
 
-## Features
+<a id="features"></a>
 
-- **Invite by link** — create a meeting while signed in; guests join without registering.
-- **Email and GitHub sign-in** — use an email/password account or connect a GitHub account.
-- **Speaker-focused stage** — the active speaker takes the main area, with a short switching delay to avoid flicker and a side panel for other participants.
-- **Screen sharing** — shared content takes priority on the stage, so presentations stay in view.
-- **Local tile pinning** — expand a participant or screen share without changing anyone else's layout.
-- **In-session chat** — exchange messages through LiveKit, with JPEG and PDF attachments up to 10 MiB per file. No persisted chat history.
-- **Device controls** — toggle your microphone and camera, and select input devices from the control bar.
-- **Optional microphone processing** — choose Krisp or DeepFilterNet in audio settings; both start off, and only one can be active at a time.
-- **Responsive interface** — a dark meeting room with an adaptive participant rail and chat drawer, plus reduced-motion support on the landing page.
+## 🎯 Возможности
 
-> Krisp availability depends on your LiveKit Cloud entitlement and browser support. DeepFilterNet loads its processing assets on demand. Audio suppression quality depends on the device and environment; it is not a guarantee of separating overlapping voices.
+- 🔗 **Приглашение по ссылке** — авторизованный пользователь создаёт встречу, гости подключаются без регистрации.
+- 🔐 **Вход через почту и GitHub** — используйте email и пароль или свой GitHub-аккаунт.
+- 🗣️ **Активный спикер на главной сцене** — небольшая задержка переключения защищает от мелькания, остальные участники остаются на боковой панели.
+- 🖥️ **Демонстрация экрана** — общий экран получает приоритет на сцене, чтобы презентация всегда была в фокусе.
+- 📌 **Закрепление плитки** — разверните участника или демонстрацию экрана только у себя, не меняя раскладку других пользователей.
+- 💬 **Чат во время встречи** — сообщения через LiveKit и вложения JPEG и PDF до 10 МиБ на файл. Без сохранения истории в базе.
+- 🎙️ **Управление устройствами** — включайте и выключайте микрофон и камеру, выбирайте устройства на панели звонка.
+- 🔇 **Подавление шума** — выберите Krisp или DeepFilterNet в настройках аудио. По умолчанию оба выключены; одновременно работает только один.
+- 📱 **Адаптивный интерфейс** — тёмная комната, адаптивная панель участников и выдвижной чат. Главная страница учитывает системную настройку уменьшения анимации.
 
-## How it works
+> 💡 Доступность Krisp зависит от возможностей вашего проекта LiveKit Cloud и поддержки браузера. DeepFilterNet загружает необходимые ресурсы по запросу. Качество подавления шума зависит от устройства и окружения: разделение одновременно звучащих голосов не гарантируется.
 
-1. **Create** — sign in and select **Создать встречу** (“Create meeting”).
-2. **Invite** — copy the meeting link from the call controls and send it to your guests.
-3. **Connect** — guests enter a display name; signed-in participants join under their account name.
-4. **Collaborate** — talk, share your screen, and send messages or attachments without leaving the room.
+## 🪄 Как это работает
 
-Meetings currently support **up to 8 participants**. Links expire after **3 days**. Chat is live and in-memory: it is not a durable history and does not carry over to a new session.
+1. 🏠 **Создайте встречу** — войдите в аккаунт и нажмите **«Создать встречу»**.
+2. 📩 **Пригласите участников** — скопируйте ссылку с панели звонка и отправьте её друзьям или коллегам.
+3. 👋 **Подключайтесь** — гости вводят имя, авторизованные пользователи входят под именем своего аккаунта.
+4. 🤝 **Общайтесь** — говорите, показывайте экран, отправляйте сообщения и файлы, не выходя из комнаты.
 
-## Tech stack
+Сейчас во встрече могут участвовать **до 8 человек**. Ссылка действует **3 дня**. Чат хранится только в памяти текущей сессии и не переносится в новую.
 
-| Layer | Technologies |
+<a id="tech-stack"></a>
+
+## 🛠️ Технологии
+
+| Слой | Технологии |
 | --- | --- |
-| Frontend | React 19, React Router 7, TypeScript, Vite, Tailwind CSS 4 |
-| State & data | TanStack Query, Axios, MobX |
-| UI & visuals | Base UI, Lucide, Paper Shaders |
-| Backend | NestJS 12, Passport, JWT, bcrypt, Arctic for GitHub OAuth |
-| Database | PostgreSQL, Prisma Next (`8.0.0-rc.11`) |
-| Realtime media & chat | LiveKit Cloud, LiveKit React components and server SDK |
-| Audio processing | Krisp, DeepFilterNet Web |
-| Deployment | Docker, Caddy, Render, Neon |
+| ⚛️ Фронтенд | React 19, React Router 7, TypeScript, Vite, Tailwind CSS 4 |
+| 🧩 Состояние и данные | TanStack Query, Axios, MobX |
+| 🎨 Интерфейс и визуальные эффекты | Base UI, Lucide, Paper Shaders |
+| ⚙️ Бэкенд | NestJS 12, Passport, JWT, bcrypt, Arctic для GitHub OAuth |
+| 🗄️ База данных | PostgreSQL, Prisma Next (`8.0.0-rc.11`) |
+| 📡 Медиа и чат в реальном времени | LiveKit Cloud, React-компоненты и серверный SDK LiveKit |
+| 🎧 Обработка аудио | Krisp, DeepFilterNet Web |
+| ☁️ Деплой | Docker, Caddy, Render, Neon |
 
-The API handles authentication, meeting metadata, and room-token issuance. Browsers connect directly to **LiveKit Cloud** for media and realtime messaging. PostgreSQL stores users and meetings, not chat history.
+API отвечает за авторизацию, данные встреч и выдачу токенов доступа к комнатам. Для передачи аудио, видео и сообщений браузеры подключаются напрямую к **LiveKit Cloud**. PostgreSQL хранит пользователей и встречи, но не историю чата.
 
-Despite the repository's original name, the current app uses LiveKit Cloud, **not a standalone P2P transport**.
+Несмотря на исходное название репозитория, приложение использует LiveKit Cloud, **а не отдельный P2P-транспорт**.
 
-## Getting started
+<a id="getting-started"></a>
 
-### Prerequisites
+## 🚀 Быстрый старт
 
-- **Node.js 24** and **Yarn 4.18.0** (the versions used by the deployment image).
-- A **PostgreSQL** database dedicated to local development.
-- A **LiveKit Cloud** project with its WebSocket URL, API key, and API secret.
-- A **GitHub OAuth app** if you want to test GitHub sign-in.
+### 📋 Что понадобится
 
-### 1. Clone and install
+- **Node.js 24** и **Yarn 4.18.0** — эти версии используются в образе для деплоя.
+- Отдельная база **PostgreSQL** для локальной разработки.
+- Проект **LiveKit Cloud**: WebSocket URL, API key и API secret.
+- **GitHub OAuth-приложение**, если хотите проверить вход через GitHub.
+
+### 1. 📦 Клонируйте репозиторий и установите зависимости
 
 ```sh
-git clone https://github.com/frolovmuj/LiveKit-demo-app.git
-cd LiveKit-demo-app
+git clone https://github.com/frolovmuj/Beamly.git
+cd Beamly
 
 corepack enable
 corepack prepare yarn@4.18.0 --activate
@@ -86,99 +92,102 @@ yarn --cwd backend
 yarn --cwd frontend
 ```
 
-### 2. Configure the backend
+### 2. 🔧 Настройте бэкенд
 
 ```sh
 cp backend/.env.example backend/.env
 ```
 
-Fill in `backend/.env` using your own development credentials:
+Заполните `backend/.env` своими данными для разработки:
 
-| Variable | Local development value |
+| Переменная | Значение для локального запуска |
 | --- | --- |
-| `DATABASE_URL` | Connection string for your development PostgreSQL database |
-| `JWT_SECRET` | A strong, randomly generated secret |
+| `DATABASE_URL` | Строка подключения к вашей базе PostgreSQL для разработки |
+| `JWT_SECRET` | Надёжный случайно сгенерированный секрет |
 | `FRONTEND_URL` | `http://localhost:5173` |
-| `LIVEKIT_URL` | Your project's `wss://…livekit.cloud` URL |
-| `LIVEKIT_API_KEY` | Your LiveKit API key — server-side only |
-| `LIVEKIT_API_SECRET` | Your LiveKit API secret — server-side only |
-| `GITHUB_CLIENT_ID` | Your GitHub OAuth app's client ID |
-| `GITHUB_CLIENT_SECRET` | Your GitHub OAuth app's client secret |
+| `LIVEKIT_URL` | Адрес вашего проекта: `wss://…livekit.cloud` |
+| `LIVEKIT_API_KEY` | API key LiveKit — только для сервера |
+| `LIVEKIT_API_SECRET` | API secret LiveKit — только для сервера |
+| `GITHUB_CLIENT_ID` | Client ID вашего GitHub OAuth-приложения |
+| `GITHUB_CLIENT_SECRET` | Client secret вашего GitHub OAuth-приложения |
 | `GITHUB_CALLBACK_URL` | `http://localhost:3000/api/auth/github/callback` |
 
-Keep the example's local defaults for `NODE_ENV`, `HOST`, and `PORT`. Configure the same callback URL in your GitHub OAuth app. GitHub credentials are needed for GitHub sign-in, not email/password sign-in.
+Для `NODE_ENV`, `HOST` и `PORT` оставьте локальные значения из примера. Такой же callback URL укажите в настройках GitHub OAuth-приложения. Данные GitHub нужны только для входа через GitHub, но не через email и пароль.
 
-The frontend defaults to `http://localhost:3000` for API requests. If your API runs elsewhere, set `VITE_API_URL` in `frontend/.env` to its origin, without the `/api` suffix.
+По умолчанию фронтенд отправляет API-запросы на `http://localhost:3000`. Если API работает по другому адресу, задайте его в `VITE_API_URL` в файле `frontend/.env`, без суффикса `/api`.
 
-> Never commit `.env` files or put LiveKit secrets, GitHub client secrets, or JWT secrets in frontend variables. Only the API issues room access tokens.
+> 🔒 Не коммитьте `.env` и не помещайте секреты LiveKit, GitHub или JWT в переменные фронтенда. Токены доступа к комнатам выдаёт только API.
 
-### 3. Initialize the database
+### 3. 🗄️ Инициализируйте базу данных
 
-For a **fresh development database**, run:
+Для **новой базы разработки** выполните:
 
 ```sh
 yarn --cwd backend contract:emit
 yarn --cwd backend db:init
 ```
 
-This project uses **Prisma Next**, not the classic Prisma Client workflow. Use the repository's contract and database commands rather than `prisma migrate dev`. Node 24's `DateTime` support is supplied by the app's `temporal-polyfill` integration.
+Проект использует **Prisma Next**, а не классический Prisma Client. Используйте команды контракта и базы из репозитория вместо `prisma migrate dev`. Поддержку `DateTime` в Node 24 обеспечивает подключённый в приложении `temporal-polyfill`.
 
-### 4. Start the app
+### 4. ▶️ Запустите приложение
 
-Run these in two terminals from the repository root:
+Откройте два терминала в корне репозитория:
+
+**Терминал 1 — API на http://localhost:3000:**
 
 ```sh
-# Terminal 1 — API at http://localhost:3000
 yarn --cwd backend start:dev
 ```
 
+**Терминал 2 — приложение на http://localhost:5173:**
+
 ```sh
-# Terminal 2 — app at http://localhost:5173
 yarn --cwd frontend dev
 ```
 
-Open **http://localhost:5173**, create an account, and start a meeting. To try the guest flow, open the meeting link in a private window or another browser. Allow microphone and camera access when prompted. Remote deployments need HTTPS for browser media features; localhost is suitable for development.
+Откройте **http://localhost:5173**, создайте аккаунт и начните встречу. 🎉 Чтобы проверить гостевой вход, откройте ссылку в приватном окне или другом браузере. Разрешите доступ к микрофону и камере при запросе. Для работы медиа в удалённом окружении нужен HTTPS; для локальной разработки подходит localhost.
 
-## Development
+## 🧑‍💻 Разработка
 
-Run all commands from the repository root.
+Все команды выполняются из корня репозитория.
 
-| Task | Command |
+| Задача | Команда |
 | --- | --- |
-| Build | `yarn --cwd backend build && yarn --cwd frontend build` |
-| Backend typecheck | `yarn --cwd backend exec tsc --noEmit --incremental false` |
-| Frontend typecheck | `yarn --cwd frontend typecheck` |
-| Backend lint | `yarn --cwd backend lint` |
-| Backend tests | `yarn --cwd backend test` |
-| Frontend tests | `yarn --cwd frontend test` |
-| Backend end-to-end tests | `yarn --cwd backend test:e2e` |
-| Deployment supervisor tests | `node --test deploy/start.test.mjs` |
+| 📦 Сборка | `yarn --cwd backend build && yarn --cwd frontend build` |
+| 🔍 Проверка типов бэкенда | `yarn --cwd backend exec tsc --noEmit --incremental false` |
+| 🔍 Проверка типов фронтенда | `yarn --cwd frontend typecheck` |
+| 🧹 Линтер бэкенда | `yarn --cwd backend lint` |
+| 🧪 Тесты бэкенда | `yarn --cwd backend test` |
+| 🧪 Тесты фронтенда | `yarn --cwd frontend test` |
+| 🔄 End-to-end тесты бэкенда | `yarn --cwd backend test:e2e` |
+| ☁️ Тесты супервизора деплоя | `node --test deploy/start.test.mjs` |
 
-### Project structure
+### 🗂️ Структура проекта
 
-```text
-.
-├── frontend/          # React Router app, meeting UI, auth, and client state
-├── backend/           # NestJS API, authentication, meetings, and Prisma contract
-├── deploy/            # Caddy configuration and service supervisor
-├── docs/              # Architecture decisions, specifications, and deployment guide
-│   └── assets/        # README demo
-├── Dockerfile         # Combined production image
-└── render.yaml        # Render deployment blueprint
-```
+| Путь | Содержимое |
+| --- | --- |
+| `frontend/` | Приложение React Router, интерфейс встреч, авторизация и клиентское состояние |
+| `backend/` | NestJS API, авторизация, встречи и контракт Prisma |
+| `deploy/` | Конфигурация Caddy и супервизор сервисов |
+| `docs/` | Архитектурные решения, спецификации и инструкция по деплою |
+| `docs/assets/` | GIF-демо для README |
+| `Dockerfile` | Общий образ для продакшена |
+| `render.yaml` | Конфигурация деплоя на Render |
 
-## Deployment
+<a id="deployment"></a>
 
-The repository includes a single-service deployment: **Caddy + NestJS + React Router SSR** in one Docker image, backed by **Neon PostgreSQL** and **LiveKit Cloud**. The frontend and API share an HTTPS origin, while media connects directly to LiveKit.
+## ☁️ Деплой
 
-See the **[deployment guide](docs/deployment.md)** for environment variables, database initialization, OAuth callbacks, verification steps, and free-tier limitations. Free-tier services have usage limits and may sleep when idle.
+В репозитории есть конфигурация для запуска одним сервисом: **Caddy + NestJS + React Router SSR** в общем Docker-образе, с **Neon PostgreSQL** и **LiveKit Cloud**. Фронтенд и API работают на одном HTTPS-источнике, а медиа передаются напрямую через LiveKit.
 
-## Project notes
+В **[инструкции по деплою](docs/deployment.md)** описаны переменные окружения, инициализация базы, OAuth callback, проверки и ограничения бесплатных тарифов. У бесплатных сервисов есть лимиты использования; при простое они могут переходить в спящий режим. 💤
 
-Beamly is an early-stage meeting app. Recording, persisted chat history, standalone P2P calls, and AI participants are not part of the current implementation.
+## 📝 О проекте
 
-- [Architecture & room rules](docs/decisions.md)
-- [Feature specifications](docs/specs/)
-- [Deployment guide](docs/deployment.md)
+Beamly — приложение для видеовстреч на раннем этапе развития. Запись звонков, постоянная история чата, самостоятельные P2P-звонки и AI-участники пока не реализованы.
 
-No open-source license is currently included in this repository.
+- 🏗️ [Архитектура и правила комнат](docs/decisions.md)
+- 📚 [Спецификации возможностей](docs/specs/)
+- 🚢 [Инструкция по деплою](docs/deployment.md)
+
+Открытая лицензия в репозиторий пока не добавлена.
