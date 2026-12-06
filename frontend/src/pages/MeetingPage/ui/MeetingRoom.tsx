@@ -13,10 +13,12 @@ import { AudioSettingsDialog } from './AudioSettingsDialog';
 import { CallTimer } from './CallTimer';
 import { ChatPanel } from './ChatPanel';
 import { ControlCapsule } from './ControlCapsule';
+import { ReactionLayer } from './ReactionLayer';
 import { RoomStage } from './RoomStage';
 import { SideParticipants } from './SideParticipants';
 import './meeting-room.css';
 import { useNoiseSuppression } from './use-noise-suppression';
+import { useReactions } from './use-reactions';
 import { useSpeakerSelection } from './use-speaker-selection';
 
 const ROOM_FONT_FAMILY =
@@ -37,6 +39,7 @@ function RoomBody({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
   const { snapshot, setEnabled } = useNoiseSuppression();
+  const { reactions, sendReaction } = useReactions();
   const toggleChat = () => setChatOpen((open) => !open);
   const validPin = resolvePinnedTile(
     pinnedTile,
@@ -85,14 +88,18 @@ function RoomBody({
               onTogglePin={(identity) => togglePin({ kind: 'camera', identity })}
             />
           ) : null}
-          <ControlCapsule
-            onLeave={onLeave}
-            chatOpen={chatOpen}
-            onToggleChat={toggleChat}
-            settingsOpen={settingsOpen}
-            onOpenSettings={() => setSettingsOpen(true)}
-            settingsTriggerRef={settingsTriggerRef}
-          />
+          <div className="relative">
+            <ReactionLayer reactions={reactions} />
+            <ControlCapsule
+              onLeave={onLeave}
+              chatOpen={chatOpen}
+              onToggleChat={toggleChat}
+              settingsOpen={settingsOpen}
+              onOpenSettings={() => setSettingsOpen(true)}
+              settingsTriggerRef={settingsTriggerRef}
+              onSendReaction={sendReaction}
+            />
+          </div>
         </div>
         {!validPin ? (
           <SideParticipants
