@@ -8,11 +8,13 @@ import { Track } from 'livekit-client';
 import { resolvePinnedTile, togglePinnedTile } from '@shared/lib/pinned-tile';
 import type { MainTile } from '@shared/lib/select-main-speaker';
 import { meetingStageStore } from '@shared/meeting/meeting-stage-store';
+import { participantVolumeStore } from '@shared/meeting/participant-volume-store';
 
 import { AudioSettingsDialog } from './AudioSettingsDialog';
 import { CallTimer } from './CallTimer';
 import { ChatPanel } from './ChatPanel';
 import { ControlCapsule } from './ControlCapsule';
+import { ParticipantVolumeSync } from './ParticipantVolumeSync';
 import { ReactionLayer } from './ReactionLayer';
 import { RoomStage } from './RoomStage';
 import { SideParticipants } from './SideParticipants';
@@ -65,6 +67,7 @@ function RoomBody({
   return (
     <>
       <RoomAudioRenderer />
+      <ParticipantVolumeSync />
       <div className="flex min-h-0 flex-1 gap-4 p-4 sm:p-5">
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <div className="flex flex-none justify-center">
@@ -155,7 +158,10 @@ export function MeetingRoom({
 
   useEffect(() => {
     meetingStageStore.setOpen(true);
-    return () => meetingStageStore.setOpen(false);
+    return () => {
+      meetingStageStore.setOpen(false);
+      participantVolumeStore.reset();
+    };
   }, []);
 
   return (
