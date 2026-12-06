@@ -1,5 +1,17 @@
 # Decisions
 
+## 2026-12-06 — In-session emoji reactions
+
+**Decision.** Participants can send one of eight fixed emoji (👍 👎 ❤️ 😂 😮 😢 🎉 👏) from the control pill. A smile button sits between share and chat (the gear from the audio-settings decision stays after chat). Clicking it opens a small popover above the button; picking an emoji sends it and closes the popover.
+
+Reactions travel over the LiveKit data channel, not chat: `localParticipant.publishData` with `topic: 'reactions'` and `lossy: true`. The payload is JSON `{ emoji }`; the receiver validates the emoji against the fixed set and discards anything else. Sender info comes from the `DataReceived` event's participant. A client-side throttle of roughly 1 second between sends limits spam; no backend change is involved — the token already grants `canPublishData`.
+
+Incoming reactions float up from the control capsule and fade out after about 3 seconds; `prefers-reduced-motion` keeps them as brief fades. The sender's own reaction is shown locally at send time (publishData does not echo back to the sender). No new dependencies; stage selection and pinning are untouched. Spec: `docs/superpowers/specs/2026-12-06-reactions-design.md`.
+
+**Why.** Reactions are transient, so a lossy channel is enough and a lost packet costs nothing. A separate topic keeps them out of the `useChat` message stream, whose custom-handler rejection only covered chat itself. `setLocalMetadata` carries one value per participant and would not show rapid repeated reactions.
+
+**Alternatives.** Sending reactions as chat messages would pollute the chat panel and the empty-text chunk workaround. A reliable channel would add ordering guarantees a floating emoji does not need. Rendering reactions next to the participant tile would touch the stage selection logic this feature must leave alone.
+
 ## 2026-12-06 — Second suppression provider switch
 
 **Decision.** Audio settings contain two switches, first `Krisp`, then `DeepFilterNet`. Both start off on room entry. Enabling either selects it exclusively: stop the old processor before attaching the new one. Preserve the selected provider while muted and across device restarts; if cleanup fails, retain the actual old provider with a retryable error instead of reporting the new one active.
