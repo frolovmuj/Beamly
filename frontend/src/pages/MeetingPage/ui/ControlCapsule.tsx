@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import { useRef, useState } from 'react';
 
 import {
   MediaDeviceMenu,
@@ -14,10 +15,13 @@ import {
   MonitorUp,
   Phone,
   Settings,
+  Smile,
   Video,
   VideoOff,
 } from 'lucide-react';
 import { toast } from 'sonner';
+
+import { ReactionPicker } from './ReactionPicker';
 
 const ctl =
   'inline-flex size-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-white/90 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6e6e6] max-[560px]:h-[42px] max-[560px]:w-[39px]';
@@ -29,6 +33,7 @@ export function ControlCapsule({
   settingsOpen,
   onOpenSettings,
   settingsTriggerRef,
+  onSendReaction,
 }: {
   onLeave: () => void;
   chatOpen: boolean;
@@ -36,6 +41,7 @@ export function ControlCapsule({
   settingsOpen: boolean;
   onOpenSettings: () => void;
   settingsTriggerRef: RefObject<HTMLButtonElement | null>;
+  onSendReaction: (emoji: string) => void;
 }) {
   const room = useRoomContext();
   const {
@@ -44,6 +50,8 @@ export function ControlCapsule({
     isCameraEnabled,
     isScreenShareEnabled,
   } = useLocalParticipant();
+  const [reactionsOpen, setReactionsOpen] = useState(false);
+  const reactionsAnchorRef = useRef<HTMLDivElement>(null);
 
   const copyLink = async () => {
     try {
@@ -146,6 +154,28 @@ export function ControlCapsule({
         >
           <MonitorUp className="size-5" strokeWidth={1.5} />
         </button>
+        <div ref={reactionsAnchorRef} className="relative shrink-0">
+          <button
+            type="button"
+            className={ctl}
+            aria-label="Реакции"
+            aria-haspopup="dialog"
+            aria-expanded={reactionsOpen}
+            onClick={() => setReactionsOpen((open) => !open)}
+          >
+            <Smile className="size-5" strokeWidth={1.5} />
+          </button>
+          {reactionsOpen ? (
+            <ReactionPicker
+              boundaryRef={reactionsAnchorRef}
+              onPick={(emoji) => {
+                onSendReaction(emoji);
+                setReactionsOpen(false);
+              }}
+              onClose={() => setReactionsOpen(false)}
+            />
+          ) : null}
+        </div>
         <button
           type="button"
           className={chatOpen ? `${ctl} bg-white/14 text-white!` : ctl}
