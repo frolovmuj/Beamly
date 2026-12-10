@@ -111,8 +111,13 @@ cp backend/.env.example backend/.env
 | `GITHUB_CLIENT_ID` | Client ID вашего GitHub OAuth-приложения |
 | `GITHUB_CLIENT_SECRET` | Client secret вашего GitHub OAuth-приложения |
 | `GITHUB_CALLBACK_URL` | `http://localhost:3000/api/auth/github/callback` |
+| `TELEGRAM_CLIENT_ID` | Client ID бота из @BotFather (Login Widget → OpenID Connect) |
+| `TELEGRAM_CLIENT_SECRET` | Client secret этого бота — только для сервера |
+| `TELEGRAM_CALLBACK_URL` | Публичный HTTPS callback, зарегистрированный в BotFather |
 
 Для `NODE_ENV`, `HOST` и `PORT` оставьте локальные значения из примера. Такой же callback URL укажите в настройках GitHub OAuth-приложения. Данные GitHub нужны только для входа через GitHub, но не через email и пароль.
+
+Данные Telegram нужны только для входа через Telegram. Telegram работает только по публичному HTTPS: BotFather не принимает callback с `localhost`, поэтому для локальной проверки нужен туннель (или проверяйте на развёрнутом сайте); локально эти переменные можно оставить пустыми.
 
 По умолчанию фронтенд отправляет API-запросы на `http://localhost:3000`. Если API работает по другому адресу, задайте его в `VITE_API_URL` в файле `frontend/.env`, без суффикса `/api`.
 

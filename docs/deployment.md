@@ -21,9 +21,11 @@ Configure these only in Render's environment settings:
 | `LIVEKIT_API_SECRET` | Server-side LiveKit API secret |
 | `GITHUB_CLIENT_ID` | GitHub OAuth application's client ID |
 | `GITHUB_CLIENT_SECRET` | GitHub OAuth application's client secret |
+| `TELEGRAM_CLIENT_ID` | Telegram bot's Client ID from @BotFather (Login Widget → OpenID Connect) |
+| `TELEGRAM_CLIENT_SECRET` | The matching Telegram Client Secret |
 | `INITIALIZE_DATABASE` | `true` for the fresh test database; see initialization below |
 
-The supervisor sets `NODE_ENV=production` and separate internal ports. It derives `FRONTEND_URL` from Render's `RENDER_EXTERNAL_URL` and `GITHUB_CALLBACK_URL` as `{FRONTEND_URL}/api/auth/github/callback`. Optional explicit URLs must be HTTPS and use the same origin. Do not copy localhost URL settings from a local `.env`.
+The supervisor sets `NODE_ENV=production` and separate internal ports. It derives `FRONTEND_URL` from Render's `RENDER_EXTERNAL_URL`, `GITHUB_CALLBACK_URL` as `{FRONTEND_URL}/api/auth/github/callback`, and `TELEGRAM_CALLBACK_URL` as `{FRONTEND_URL}/api/auth/telegram/callback`. Optional explicit URLs must be HTTPS and use the same origin. Do not copy localhost URL settings from a local `.env`.
 
 Never commit environment files or put secrets in frontend build variables, Docker arguments, or command-line arguments. The SSR child receives an environment allowlist without backend credentials. The Docker context excludes environment files and local credentials.
 
@@ -38,6 +40,10 @@ The backend image retains Prisma's CLI dependencies and source contract to suppo
 ## GitHub OAuth
 
 Set an allowed GitHub OAuth callback to the deployed HTTPS URL followed by `/api/auth/github/callback`. Keep the local callback too if the OAuth application's settings permit multiple callbacks. Verify the callback in GitHub before testing GitHub sign-in. Email/password sign-in can be verified independently.
+
+## Telegram Login
+
+Telegram sign-in uses Telegram's official OpenID Connect provider at `oauth.telegram.org`. In @BotFather, select the bot, open **Login Widget**, switch it to **OpenID Connect**, and register the redirect URI `{deployed HTTPS URL}/api/auth/telegram/callback` exactly as written. BotFather rejects `localhost`, so local verification needs a public HTTPS tunnel origin registered the same way. The supervisor derives `TELEGRAM_CALLBACK_URL` from the public origin; no extra URL configuration is needed on Render. Telegram sign-in creates an account without an email (`User.email` is nullable) identified by the Telegram `sub` claim; verify sign-in, reload with the refresh cookie, and that email/password and GitHub sign-ins still work.
 
 ## Verification
 
