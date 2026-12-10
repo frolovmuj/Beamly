@@ -2,7 +2,7 @@ import { type FC, useEffect, useRef, useState } from 'react';
 
 import { useSearchParams } from 'react-router';
 
-import { githubErrorMessage } from '@shared/api/auth';
+import { githubErrorMessage, telegramErrorMessage } from '@shared/api/auth';
 import { LoginForm } from '@shared/ui/LoginForm';
 import { SignupForm } from '@shared/ui/SignupForm';
 
@@ -11,7 +11,10 @@ import './auth-page.css';
 
 export const AuthPage: FC = () => {
   const [params] = useSearchParams();
-  const githubError = githubErrorMessage(params.get('error'));
+  const errorCode = params.get('error');
+  const errorMessage = errorCode?.startsWith('telegram_')
+    ? telegramErrorMessage(errorCode)
+    : githubErrorMessage(errorCode);
   const [isLogin, setIsLogin] = useState(true);
   const formHostRef = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
@@ -29,7 +32,11 @@ export const AuthPage: FC = () => {
 
   return (
     <main className={`auth-page${isLogin ? ' auth-page--login' : ' auth-page--signup'}`}>
-      {githubError ? <p className="auth-page__error" role="alert">{githubError}</p> : null}
+      {errorMessage ? (
+        <p className="auth-page__error" role="alert">
+          {errorMessage}
+        </p>
+      ) : null}
       <AuthArtwork />
       <div className="auth-page__panel">
         <div className="auth-page__form-host" ref={formHostRef}>

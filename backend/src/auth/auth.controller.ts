@@ -16,6 +16,11 @@ import type { CookieOptions, Request, Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { LoginDto, RegisterDto } from './dto/auth.dto.js';
 import { GithubAuthError, GithubAuthService } from './github-auth.service.js';
+import {
+  TelegramAuthError,
+  TelegramAuthService,
+  TelegramStatePayload,
+} from './telegram-auth.service.js';
 
 const OAUTH_STATE_MAX_AGE_MS = 10 * 60 * 1000;
 
@@ -26,6 +31,11 @@ const OAUTH_STATE_COOKIE_OPTIONS: CookieOptions = {
   path: '/api/auth/github',
 };
 
+const TELEGRAM_STATE_COOKIE_OPTIONS: CookieOptions = {
+  ...OAUTH_STATE_COOKIE_OPTIONS,
+  path: '/api/auth/telegram',
+};
+
 @Controller('auth')
 export class AuthController {
   private readonly logger = new Logger(AuthController.name);
@@ -33,6 +43,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly githubAuthService: GithubAuthService,
+    private readonly telegramAuthService: TelegramAuthService,
     private readonly configService: ConfigService,
   ) {}
 
@@ -94,6 +105,76 @@ export class AuthController {
         error instanceof GithubAuthError ? error.code : 'github_error';
 
       res.redirect(`${frontendUrl}/auth?error=${errorCode}`);
+    }
+  }
+
+  @Get('telegram')
+  async loginWithTelegram(@Res() res: Response) {
+    const { url, payload } = await this.telegramAuthService.getAuthData();
+
+    res.cookie(this.telegramAuthService.COOKIE_NAME, JSON.stringify(payload), {
+      ...TELEGRAM_STATE_COOKIE_OPTIONS,
+      maxAge: OAUTH_STATE_MAX_AGE_MS,
+    });
+
+    res.redirect(url);
+  }
+
+  @Get('telegram/callback')
+  async telegramCallback(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query('code') code?: string,
+    @Query('state') state?: string,
+  ) {
+    const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_URL');
+    let payload: TelegramStatePayload | undefined;
+
+    try {
+      const parsed: unknown = JSON.parse(
+        req.cookies[this.telegramAuthService.COOKIE_NAME] ?? '',
+      );
+
+      if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        typeof (parsed as TelegramStatePayload).state === 'string' &&
+        typeof (parsed as TelegramStatePayload).verifier === 'string'
+      ) {
+        payload = parsed as TelegramStatePayload;
+      }
+    } catch {
+      payload = undefined;
+    }
+
+    res.clearCookie(
+      this.telegramAuthService.COOKIE_NAME,
+      TELEGRAM_STATE_COOKIE_OPTIONS,
+    );
+
+    try {
+      const { refreshToken } = await this.telegramAuthService.signIn(
+        payload,
+        code,
+        state,
+      );
+      this.authService.addRefreshTokenToResponse(res, refreshToken);
+
+      res.redirect(frontendUrl);
+    } catch (error) {
+      if (!(error instanceof TelegramAuthError)) {
+        this.logger.error('Telegram OAuth failed', error);
+      }
+
+      // Error params stay in the telegram_* namespace expected by the frontend:
+      // invalid_state becomes telegram_invalid_state, everything else collapses
+      // to telegram_error.
+      const errorParam =
+        error instanceof TelegramAuthError && error.code === 'invalid_state'
+          ? 'telegram_invalid_state'
+          : 'telegram_error';
+
+      res.redirect(`${frontendUrl}/auth?error=${errorParam}`);
     }
   }
 

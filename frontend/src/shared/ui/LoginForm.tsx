@@ -21,6 +21,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from '@shared/ui/Fiel
 import { Input } from '@shared/ui/Input';
 
 import { GithubAuthLink } from './GithubAuthLink';
+import { TelegramAuthLink } from './TelegramAuthLink';
 
 type LoginFormProps = {
   setIsLogin: (isLogin: boolean) => void;
@@ -121,6 +122,7 @@ export function LoginForm({
               </Field>
               <Field className="auth-form__actions">
                 <GithubAuthLink label="Continue with GitHub" />
+                <TelegramAuthLink label="Continue with Telegram" />
                 <FieldDescription className="auth-form__switch">
                   Нет аккаунта?{' '}
                   <button

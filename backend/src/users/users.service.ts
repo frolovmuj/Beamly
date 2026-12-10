@@ -24,4 +24,10 @@ export class UsersService {
       github_id: githubId,
     });
   }
+
+  async findByTelegramId(telegramId: string) {
+    return this.prisma.db.User.first({
+      telegram_id: telegramId,
+    });
+  }
 }

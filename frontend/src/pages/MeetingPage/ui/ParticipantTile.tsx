@@ -8,6 +8,7 @@ import { type Participant, Track } from 'livekit-client';
 import { Maximize2, MicOff, Minimize2, User } from 'lucide-react';
 
 import { QualityBars } from './QualityBars';
+import { TileVolumeControl } from './TileVolumeControl';
 
 function publishedTrack(
   track?: TrackReferenceOrPlaceholder,
@@ -88,6 +89,7 @@ export function ParticipantTile({
           )}
         </button>
       ) : null}
+      <TileVolumeControl participant={participant} variant={variant} />
       <div className={chip}>
         {participant.isMicrophoneEnabled ? null : (
           <MicOff className={stage ? 'size-3.5 shrink-0' : 'size-3 shrink-0'} />

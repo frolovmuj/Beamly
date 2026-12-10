@@ -49,9 +49,10 @@ export function createGuestIdentity(): string {
 }
 
 export function accountName(user: {
+  id: number;
   name: string | null;
   username: string | null;
-  email: string;
+  email: string | null;
 }): string {
   const name = user.name?.trim();
 
@@ -65,5 +66,11 @@ export function accountName(user: {
     return username;
   }
 
-  return user.email.trim();
+  const email = user.email?.trim();
+
+  if (email) {
+    return email;
+  }
+
+  return 'Участник';
 }

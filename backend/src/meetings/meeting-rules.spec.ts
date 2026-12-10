@@ -88,14 +88,35 @@ describe('meeting rules', () => {
   describe('participant names', () => {
     it('uses the account name, then the username, then the email', () => {
       expect(
-        accountName({ name: 'Ada', username: 'ada', email: 'ada@example.com' }),
+        accountName({
+          id: 4,
+          name: 'Ada',
+          username: 'ada',
+          email: 'ada@example.com',
+        }),
       ).toBe('Ada');
       expect(
-        accountName({ name: '  ', username: 'ada', email: 'ada@example.com' }),
+        accountName({
+          id: 4,
+          name: '  ',
+          username: 'ada',
+          email: 'ada@example.com',
+        }),
       ).toBe('ada');
       expect(
-        accountName({ name: null, username: null, email: 'ada@example.com' }),
+        accountName({
+          id: 4,
+          name: null,
+          username: null,
+          email: 'ada@example.com',
+        }),
       ).toBe('ada@example.com');
+    });
+
+    it('falls back to Участник when the account has no email', () => {
+      expect(
+        accountName({ id: 4, name: null, username: null, email: null }),
+      ).toBe('Участник');
     });
 
     it('builds a stable signed-in identity', () => {

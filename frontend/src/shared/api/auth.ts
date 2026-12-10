@@ -13,6 +13,11 @@ const githubErrors: Record<string, string> = {
   account_exists: 'Аккаунт с этой почтой уже есть. Войдите по паролю.',
 };
 
+const telegramErrors: Record<string, string> = {
+  telegram_invalid_state: 'Вход через Telegram не удался. Попробуйте ещё раз.',
+  telegram_error: 'Telegram не ответил. Попробуйте ещё раз.',
+};
+
 export function githubAuthorizeUrl() {
   return `${API_URL}/api/auth/github`;
 }
@@ -23,6 +28,20 @@ export function githubErrorMessage(code: string | null) {
   }
 
   return githubErrors[code] ?? 'Вход через GitHub не удался. Попробуйте ещё раз.';
+}
+
+export function telegramAuthorizeUrl() {
+  return `${API_URL}/api/auth/telegram`;
+}
+
+export function telegramErrorMessage(code: string | null) {
+  if (!code) {
+    return null;
+  }
+
+  return (
+    telegramErrors[code] ?? 'Вход через Telegram не удался. Попробуйте ещё раз.'
+  );
 }
 
 export async function login(input: { email: string; password: string }) {
