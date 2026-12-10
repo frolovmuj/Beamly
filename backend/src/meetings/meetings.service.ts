@@ -34,7 +34,7 @@ function dateFromInstant(instant: Temporal.Instant): Date {
 
 export type MeetingUser = {
   id: number;
-  email: string;
+  email: string | null;
   name: string | null;
   username: string | null;
 };

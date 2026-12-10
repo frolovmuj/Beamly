@@ -17,6 +17,8 @@ const required = {
   LIVEKIT_API_SECRET: 'test-only-api-secret',
   GITHUB_CLIENT_ID: 'test-only-client-id',
   GITHUB_CLIENT_SECRET: 'test-only-client-secret',
+  TELEGRAM_CLIENT_ID: 'test-only-telegram-client-id',
+  TELEGRAM_CLIENT_SECRET: 'test-only-telegram-client-secret',
 };
 const environment = { ...required, RENDER_EXTERNAL_URL: 'https://meeting.onrender.com' };
 
@@ -24,6 +26,7 @@ test('derives same-origin URLs and fixed loopback services from the Render origi
   const config = deploymentConfig({ ...environment, PORT: '12000' });
   assert.equal(config.backend.FRONTEND_URL, 'https://meeting.onrender.com');
   assert.equal(config.backend.GITHUB_CALLBACK_URL, 'https://meeting.onrender.com/api/auth/github/callback');
+  assert.equal(config.backend.TELEGRAM_CALLBACK_URL, 'https://meeting.onrender.com/api/auth/telegram/callback');
   assert.equal(config.backend.HOST, '127.0.0.1');
   assert.equal(config.backend.PORT, '3000');
   assert.equal(config.backend.TRUST_PROXY, 'loopback');
@@ -39,6 +42,7 @@ test('explicit normalized frontend origin wins and callback must share its origi
   for (const callback of ['https://other.example/api/auth/github/callback', 'https://custom.example/wrong', 'https://custom.example/api/auth/github/callback?token=hidden']) {
     assert.throws(() => deploymentConfig({ ...environment, FRONTEND_URL: 'https://custom.example', GITHUB_CALLBACK_URL: callback }), /GITHUB_CALLBACK_URL/);
   }
+  assert.throws(() => deploymentConfig({ ...environment, FRONTEND_URL: 'https://custom.example', TELEGRAM_CALLBACK_URL: 'https://other.example/api/auth/telegram/callback' }), /TELEGRAM_CALLBACK_URL/);
 });
 
 test('rejects missing credentials, invalid origins, invalid ports and ambiguous initialization without values in errors', () => {

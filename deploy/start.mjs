@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 const required = [
   'DATABASE_URL', 'JWT_SECRET', 'LIVEKIT_URL', 'LIVEKIT_API_KEY',
   'LIVEKIT_API_SECRET', 'GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET',
+  'TELEGRAM_CLIENT_ID', 'TELEGRAM_CLIENT_SECRET',
 ];
 
 function httpsUrl(value, name) {
@@ -29,6 +30,10 @@ export function deploymentConfig(env) {
   if (env.GITHUB_CALLBACK_URL && httpsUrl(env.GITHUB_CALLBACK_URL, 'GITHUB_CALLBACK_URL').href !== callback) {
     throw new Error('Invalid GITHUB_CALLBACK_URL; expected the same-origin GitHub callback');
   }
+  const telegramCallback = `${frontendUrl}/api/auth/telegram/callback`;
+  if (env.TELEGRAM_CALLBACK_URL && httpsUrl(env.TELEGRAM_CALLBACK_URL, 'TELEGRAM_CALLBACK_URL').href !== telegramCallback) {
+    throw new Error('Invalid TELEGRAM_CALLBACK_URL; expected the same-origin Telegram callback');
+  }
   const port = env.PORT ?? '10000';
   if (!/^[1-9]\d*$/.test(port) || Number(port) > 65535 || ['3000', '3001'].includes(port)) throw new Error('Invalid PORT');
   if (env.INITIALIZE_DATABASE && !['true', 'false'].includes(env.INITIALIZE_DATABASE)) throw new Error('Invalid INITIALIZE_DATABASE');
@@ -37,7 +42,7 @@ export function deploymentConfig(env) {
   // reaching the SSR server, proxy, or database CLI.
   const base = Object.fromEntries(['PATH', 'HOME', 'LANG', 'TMPDIR', 'TZ'].filter((key) => env[key] !== undefined).map((key) => [key, env[key]]));
   return {
-    backend: { ...env, NODE_ENV: 'production', HOST: '127.0.0.1', PORT: '3000', TRUST_PROXY: 'loopback', FRONTEND_URL: frontendUrl, GITHUB_CALLBACK_URL: callback },
+    backend: { ...env, NODE_ENV: 'production', HOST: '127.0.0.1', PORT: '3000', TRUST_PROXY: 'loopback', FRONTEND_URL: frontendUrl, GITHUB_CALLBACK_URL: callback, TELEGRAM_CALLBACK_URL: telegramCallback },
     frontend: { ...base, NODE_ENV: 'production', HOST: '127.0.0.1', PORT: '3001' },
     proxy: { ...base, PORT: port },
     initialize: env.INITIALIZE_DATABASE === 'true' ? { ...base, NODE_ENV: 'production', CI: 'true', DATABASE_URL: env.DATABASE_URL } : undefined,

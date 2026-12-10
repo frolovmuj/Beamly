@@ -21,6 +21,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from '@shared/ui/Fiel
 import { Input } from '@shared/ui/Input';
 
 import { GithubAuthLink } from './GithubAuthLink';
+import { TelegramAuthLink } from './TelegramAuthLink';
 
 type SignupFormProps = {
   setIsLogin: (isLogin: boolean) => void;
@@ -122,6 +123,7 @@ export function SignupForm({
                 Create account
               </Button>
               <GithubAuthLink label="Continue with GitHub" />
+              <TelegramAuthLink label="Continue with Telegram" />
               <FieldDescription className="auth-form__switch">
                 Уже есть аккаунт?{' '}
                 <button type="button" onClick={() => setIsLogin(true)}>
