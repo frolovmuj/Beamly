@@ -26,14 +26,18 @@ Planned for later (do NOT build now): a P2P mode, and an AI agent that joins a r
 ### Meeting room
 
 Layout:
-- The active speaker's tile takes the largest area. All other participants are shown in a side panel.
+- The default speaker view shows the main tile and a side panel. The top-right picker switches between speaker and grid views. Expand individual tiles using their own controls.
+- Every tile shows the participant's camera and microphone status, crossed out when off.
 - When someone starts speaking, their tile becomes the main one. Avoid flicker when speakers alternate quickly (details are decided in the plan).
+
+Local recording: the round record button in the bottom toolbar captures a browser-selected surface and downloads the recording on stop or leave. Never upload recordings.
 
 Bottom control bar:
 - Copy meeting link
 - Microphone on/off
 - Camera on/off
 - Screen share on/off
+- Local screen recording on/off
 - Leave meeting
 - Chat open/close
 
@@ -45,7 +49,7 @@ Chat:
 - Prefer LiveKit's built-in realtime messaging; confirm this in the plan.
 
 ### Out of scope for iteration 1
-Recording, persisted chat history, P2P without LiveKit, AI agent participant, waiting room / meeting passwords, anything not listed above.
+Server-side recording, persisted chat history, P2P without LiveKit, AI agent participant, waiting room / meeting passwords, anything not listed above.
 
 ## Tech stack
 
