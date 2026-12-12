@@ -12,7 +12,12 @@ Planned for later (do NOT build now): a P2P mode, and an AI agent that joins a r
 - Sign up / sign in with email.
 - Sign in with a GitHub account.
 - Use an established auth library or provider. Never hand-roll password hashing, sessions or OAuth.
-- Access model: **creating a meeting requires being signed in; joining does not.** Anyone with the meeting link can join as a guest by entering a display name (no account needed). Signed-in users join under their account name.
+- Access model: **creating a meeting requires being signed in; joining does not.** Anyone with the meeting link can join as a guest by entering a display name (no account needed). Signed-in users join under their account name. The Telegram bot creates a Telegram-only account on first use; that counts as signed in for bot-created meetings.
+
+### Telegram bot
+- `@beamlyCall_bot` (the bot used for Telegram login) accepts `/create` in private chats and `/create@beamlyCall_bot` in groups: it creates a meeting and replies with the link.
+- First use auto-creates a Telegram account by numeric Telegram user id (`User.telegram_user_id`); OIDC sign-in links that account via the `id` claim. `User.telegram_id` stays the OIDC `sub`.
+- Rate-limit bot creation (10 per hour per Telegram user); no chat history is stored.
 
 ### Home page
 - "Create meeting" action (signed-in users only; guests are prompted to sign in): creates a room and takes the user into it.
@@ -99,6 +104,7 @@ If you were spawned with a contract, you are the coder. The orchestration rules 
 - LiveKit access tokens are generated server-side, and only after validating the request (the room exists; the caller is a signed-in user or a guest with a display name).
 - Anyone with a meeting link can join, so room IDs must be long and unguessable (never sequential). Rate-limit room creation and token issuance.
 - Never log secrets or tokens.
+- Never expose raw user records or unauthenticated user creation over HTTP. Users are created only by the auth flows or the Telegram bot through `UsersService`; password hashes and provider ids never leave the server.
 
 ## Communication
 - Reply to the user in Russian.

@@ -29,6 +29,20 @@ export type TelegramStatePayload = {
 
 const ISSUER_URL = new URL('https://oauth.telegram.org');
 
+const DIGITS_PATTERN = /^[1-9]\d*$/;
+
+function normalizeTelegramUserId(value: unknown): string | null {
+  if (typeof value === 'number') {
+    return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
+  }
+
+  if (typeof value === 'string') {
+    return DIGITS_PATTERN.test(value) ? value : null;
+  }
+
+  return null;
+}
+
 @Injectable()
 export class TelegramAuthService {
   readonly COOKIE_NAME = 'telegram_oauth';
@@ -93,6 +107,10 @@ export class TelegramAuthService {
       throw new TelegramAuthError('telegram_error');
     }
 
+    const telegramUserId = normalizeTelegramUserId(
+      (claims as Record<string, unknown> | undefined)?.id,
+    );
+
     const name = typeof claims?.name === 'string' ? claims.name : null;
     const username =
       typeof claims?.preferred_username === 'string'
@@ -101,13 +119,52 @@ export class TelegramAuthService {
 
     let user = await this.usersService.findByTelegramId(telegramId);
 
+    if (user) {
+      if (telegramUserId !== null && user.telegram_user_id === null) {
+        const byNumeric =
+          await this.usersService.findByTelegramUserId(telegramUserId);
+
+        if (byNumeric === null) {
+          user = await this.usersService.setTelegramUserId(
+            user.id,
+            telegramUserId,
+          );
+        } else if (byNumeric.id !== user.id && byNumeric.telegram_id === null) {
+          user = await this.usersService.mergeTelegramAccounts(
+            user.id,
+            byNumeric.id,
+            telegramUserId,
+          );
+        }
+      }
+    } else {
+      let byNumeric = null;
+
+      if (telegramUserId !== null) {
+        byNumeric =
+          await this.usersService.findByTelegramUserId(telegramUserId);
+      }
+
+      if (byNumeric) {
+        user =
+          byNumeric.telegram_id === null
+            ? await this.usersService.setTelegramId(byNumeric.id, telegramId)
+            : byNumeric;
+      } else {
+        user = await this.usersService.create({
+          email: null,
+          telegram_id: telegramId,
+          ...(telegramUserId !== null
+            ? { telegram_user_id: telegramUserId }
+            : {}),
+          username,
+          name,
+        });
+      }
+    }
+
     if (!user) {
-      user = await this.usersService.create({
-        email: null,
-        telegram_id: telegramId,
-        username,
-        name,
-      });
+      throw new TelegramAuthError('telegram_error');
     }
 
     return {

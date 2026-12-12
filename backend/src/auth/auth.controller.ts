@@ -36,6 +36,26 @@ const TELEGRAM_STATE_COOKIE_OPTIONS: CookieOptions = {
   path: '/api/auth/telegram',
 };
 
+function parseTelegramState(cookie: unknown): TelegramStatePayload | undefined {
+  if (typeof cookie !== 'string') return undefined;
+
+  try {
+    const payload: unknown = JSON.parse(cookie);
+    if (
+      payload &&
+      typeof payload === 'object' &&
+      'state' in payload &&
+      typeof payload.state === 'string' &&
+      'verifier' in payload &&
+      typeof payload.verifier === 'string'
+    ) {
+      return { state: payload.state, verifier: payload.verifier };
+    }
+  } catch {
+    return undefined;
+  }
+}
+
 @Controller('auth')
 export class AuthController {
   private readonly logger = new Logger(AuthController.name);
@@ -47,17 +67,21 @@ export class AuthController {
     private readonly configService: ConfigService,
   ) {}
 
+  private sessionResponse(
+    res: Response,
+    { refreshToken, ...response }: Awaited<ReturnType<AuthService['signIn']>>,
+  ) {
+    this.authService.addRefreshTokenToResponse(res, refreshToken);
+    return response;
+  }
+
   @Post('login')
   async login(
     @Body() loginDto: LoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const { refreshToken, ...response } =
-      await this.authService.signIn(loginDto);
-
-    this.authService.addRefreshTokenToResponse(res, refreshToken);
-
-    return response;
+    const session = await this.authService.signIn(loginDto);
+    return this.sessionResponse(res, session);
   }
 
   @Get('github')
@@ -98,7 +122,7 @@ export class AuthController {
       res.redirect(frontendUrl);
     } catch (error) {
       if (!(error instanceof GithubAuthError)) {
-        this.logger.error('GitHub OAuth failed', error);
+        this.logger.error('GitHub OAuth failed');
       }
 
       const errorCode =
@@ -128,24 +152,9 @@ export class AuthController {
     @Query('state') state?: string,
   ) {
     const frontendUrl = this.configService.getOrThrow<string>('FRONTEND_URL');
-    let payload: TelegramStatePayload | undefined;
-
-    try {
-      const parsed: unknown = JSON.parse(
-        req.cookies[this.telegramAuthService.COOKIE_NAME] ?? '',
-      );
-
-      if (
-        typeof parsed === 'object' &&
-        parsed !== null &&
-        typeof (parsed as TelegramStatePayload).state === 'string' &&
-        typeof (parsed as TelegramStatePayload).verifier === 'string'
-      ) {
-        payload = parsed as TelegramStatePayload;
-      }
-    } catch {
-      payload = undefined;
-    }
+    const payload = parseTelegramState(
+      req.cookies[this.telegramAuthService.COOKIE_NAME],
+    );
 
     res.clearCookie(
       this.telegramAuthService.COOKIE_NAME,
@@ -163,12 +172,9 @@ export class AuthController {
       res.redirect(frontendUrl);
     } catch (error) {
       if (!(error instanceof TelegramAuthError)) {
-        this.logger.error('Telegram OAuth failed', error);
+        this.logger.error('Telegram OAuth failed');
       }
 
-      // Error params stay in the telegram_* namespace expected by the frontend:
-      // invalid_state becomes telegram_invalid_state, everything else collapses
-      // to telegram_error.
       const errorParam =
         error instanceof TelegramAuthError && error.code === 'invalid_state'
           ? 'telegram_invalid_state'
@@ -183,12 +189,8 @@ export class AuthController {
     @Body() registerDto: RegisterDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const { refreshToken, ...response } =
-      await this.authService.signUp(registerDto);
-
-    this.authService.addRefreshTokenToResponse(res, refreshToken);
-
-    return response;
+    const session = await this.authService.signUp(registerDto);
+    return this.sessionResponse(res, session);
   }
 
   @Get('/update-token')
@@ -204,13 +206,10 @@ export class AuthController {
       throw new UnauthorizedException('Refresh token not passed');
     }
 
-    const { refreshToken, ...response } = await this.authService.getNewTokens(
+    const session = await this.authService.getNewTokens(
       refreshTokenFromCookies,
     );
-
-    this.authService.addRefreshTokenToResponse(res, refreshToken);
-
-    return response;
+    return this.sessionResponse(res, session);
   }
 
   @Post('logout')

@@ -119,6 +119,13 @@
                   "kind": "scalar"
                 }
               },
+              "telegram_user_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -157,6 +164,9 @@
                 },
                 "telegram_id": {
                   "column": "telegram_id"
+                },
+                "telegram_user_id": {
+                  "column": "telegram_user_id"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -259,6 +269,11 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "telegram_user_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "default": {
@@ -296,6 +311,11 @@
                   "columns": [
                     "telegram_id"
                   ]
+                },
+                {
+                  "columns": [
+                    "telegram_user_id"
+                  ]
                 }
               ]
             }
@@ -305,7 +325,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "19b735561a2f312a784bc11844951948596604b143b78592bc2df3b2634a881e"
+    "storageHash": "e5175285cb82a1dd1a5d184bc276063a08b41405e42c365c3e0925f43cc27a11"
   },
   "capabilities": {
     "postgres": {

@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'19b735561a2f312a784bc11844951948596604b143b78592bc2df3b2634a881e'>;
+  StorageHashBase<'e5175285cb82a1dd1a5d184bc276063a08b41405e42c365c3e0925f43cc27a11'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -255,6 +255,7 @@ export type FieldOutputTypes = {
       readonly password: CodecTypes['pg/text@1']['output'] | null;
       readonly github_id: CodecTypes['pg/text@1']['output'] | null;
       readonly telegram_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly telegram_user_id: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
@@ -276,6 +277,7 @@ export type FieldInputTypes = {
       readonly password: CodecTypes['pg/text@1']['input'] | null;
       readonly github_id: CodecTypes['pg/text@1']['input'] | null;
       readonly telegram_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly telegram_user_id: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
@@ -297,6 +299,7 @@ export type StorageColumnTypes = {
       readonly name: CodecTypes['pg/text@1']['output'] | null;
       readonly password: CodecTypes['pg/text@1']['output'] | null;
       readonly telegram_id: CodecTypes['pg/text@1']['output'] | null;
+      readonly telegram_user_id: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly username: CodecTypes['pg/text@1']['output'] | null;
     };
@@ -318,6 +321,7 @@ export type StorageColumnInputTypes = {
       readonly name: CodecTypes['pg/text@1']['input'] | null;
       readonly password: CodecTypes['pg/text@1']['input'] | null;
       readonly telegram_id: CodecTypes['pg/text@1']['input'] | null;
+      readonly telegram_user_id: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly username: CodecTypes['pg/text@1']['input'] | null;
     };
@@ -411,6 +415,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
+                readonly telegram_user_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -429,6 +438,7 @@ type ContractBase = Omit<
                 { readonly columns: readonly ['email'] },
                 { readonly columns: readonly ['github_id'] },
                 { readonly columns: readonly ['telegram_id'] },
+                { readonly columns: readonly ['telegram_user_id'] },
               ];
               indexes: readonly [];
               foreignKeys: readonly [];
@@ -518,6 +528,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly telegram_user_id: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -545,6 +559,7 @@ type ContractBase = Omit<
                 readonly password: { readonly column: 'password' };
                 readonly github_id: { readonly column: 'github_id' };
                 readonly telegram_id: { readonly column: 'telegram_id' };
+                readonly telegram_user_id: { readonly column: 'telegram_user_id' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
