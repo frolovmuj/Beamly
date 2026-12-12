@@ -14,10 +14,7 @@ import { LoginDto, RegisterDto } from './dto/auth.dto.js';
 const SALT_ROUNDS = 10;
 const REFRESH_TOKEN_EXPIRE_DAYS = 7;
 
-function withoutPassword<T extends { password?: string | null }>(user: T) {
-  const { password: _password, ...publicUser } = user;
-  return publicUser;
-}
+type SessionUser = Awaited<ReturnType<UsersService['create']>>;
 
 export function refreshTokenCookieOptions(expires: Date): CookieOptions {
   return {
@@ -53,12 +50,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const tokens = this.issueTokens(user.id);
-
-    return {
-      user: withoutPassword(user),
-      ...tokens,
-    };
+    return this.createSession(user);
   }
 
   async signUp(registerDto: RegisterDto) {
@@ -72,15 +64,20 @@ export class AuthService {
     }
 
     const user = await this.usersService.create({
-      ...registerDto,
+      email,
+      name: registerDto.name,
       password: hashedPassword,
     });
 
-    const tokens = this.issueTokens(user.id);
+    return this.createSession(user);
+  }
+
+  private createSession(user: SessionUser) {
+    const { id, name, username, email, createdAt, updatedAt } = user;
 
     return {
-      user: withoutPassword(user),
-      ...tokens,
+      user: { id, name, username, email, createdAt, updatedAt },
+      ...this.issueTokens(id),
     };
   }
 
@@ -107,10 +104,7 @@ export class AuthService {
         throw new UnauthorizedException('Invalid refresh token');
       }
 
-      return {
-        user: withoutPassword(user),
-        ...this.issueTokens(user.id),
-      };
+      return this.createSession(user);
     } catch {
       throw new UnauthorizedException('Invalid refresh token');
     }

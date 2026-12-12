@@ -31,6 +31,7 @@ type StubUser = {
   name: string | null;
   github_id: string | null;
   telegram_id: string | null;
+  telegram_user_id: string | null;
 };
 
 // Built without discovery, so the tests never touch the network.
@@ -63,12 +64,32 @@ function stubUsersService() {
   const stub = {
     findByTelegramId:
       jest.fn<(telegramId: string) => Promise<StubUser | null>>(),
+    findByTelegramUserId:
+      jest.fn<(telegramUserId: string) => Promise<StubUser | null>>(),
     create: jest.fn<(createUserDto: unknown) => Promise<StubUser | null>>(),
+    setTelegramId:
+      jest.fn<(id: number, telegramId: string) => Promise<StubUser | null>>(),
+    setTelegramUserId:
+      jest.fn<
+        (id: number, telegramUserId: string) => Promise<StubUser | null>
+      >(),
+    mergeTelegramAccounts:
+      jest.fn<
+        (
+          canonicalId: number,
+          duplicateId: number,
+          telegramUserId: string,
+        ) => Promise<StubUser | null>
+      >(),
   };
 
   return stub as unknown as UsersService & {
     findByTelegramId: typeof stub.findByTelegramId;
+    findByTelegramUserId: typeof stub.findByTelegramUserId;
     create: typeof stub.create;
+    setTelegramId: typeof stub.setTelegramId;
+    setTelegramUserId: typeof stub.setTelegramUserId;
+    mergeTelegramAccounts: typeof stub.mergeTelegramAccounts;
   };
 }
 
@@ -129,6 +150,7 @@ const existingUser: StubUser = {
   name: 'Ada',
   github_id: null,
   telegram_id: '123',
+  telegram_user_id: null,
 };
 
 function buildService(
@@ -337,6 +359,162 @@ describe('TelegramAuthService', () => {
 
       expect(error).toBeInstanceOf(TelegramAuthError);
       expect((error as TelegramAuthError).message).toBe('telegram_error');
+    });
+
+    it('creates an account with both the sub and numeric id claims', async () => {
+      users.findByTelegramId.mockResolvedValue(null);
+      users.findByTelegramUserId.mockResolvedValue(null);
+      users.create.mockResolvedValue({
+        ...existingUser,
+        id: 9,
+        email: null,
+        telegram_user_id: '456',
+      });
+      const service = buildService(
+        () =>
+          Promise.resolve(
+            fakeTokens({
+              sub: '123',
+              id: 456,
+              name: 'Ada',
+              preferred_username: 'ada',
+            }),
+          ),
+        users,
+      );
+
+      const result = await service.signIn(payload, 'code-1', payload.state);
+
+      expect(users.findByTelegramUserId).toHaveBeenCalledWith('456');
+      expect(users.create).toHaveBeenCalledWith({
+        email: null,
+        telegram_id: '123',
+        telegram_user_id: '456',
+        username: 'ada',
+        name: 'Ada',
+      });
+      expect(result.user.telegram_user_id).toBe('456');
+    });
+
+    it('backfills telegram_user_id on an existing sub account', async () => {
+      const existing = { ...existingUser, telegram_user_id: null };
+      users.findByTelegramId.mockResolvedValue(existing);
+      users.findByTelegramUserId.mockResolvedValue(null);
+      users.setTelegramUserId.mockResolvedValue({
+        ...existing,
+        telegram_user_id: '456',
+      });
+      const service = buildService(
+        () => Promise.resolve(fakeTokens({ sub: '123', id: 456 })),
+        users,
+      );
+
+      const result = await service.signIn(payload, 'code-1', payload.state);
+
+      expect(users.setTelegramUserId).toHaveBeenCalledWith(existing.id, '456');
+      expect(users.create).not.toHaveBeenCalled();
+      expect(result.user.telegram_user_id).toBe('456');
+    });
+
+    it('links a bot-created numeric account by setting telegram_id', async () => {
+      const botUser: StubUser = {
+        ...existingUser,
+        id: 11,
+        email: null,
+        telegram_id: null,
+        telegram_user_id: '456',
+      };
+      users.findByTelegramId.mockResolvedValue(null);
+      users.findByTelegramUserId.mockResolvedValue(botUser);
+      users.setTelegramId.mockResolvedValue({
+        ...botUser,
+        telegram_id: '123',
+      });
+      const service = buildService(
+        () => Promise.resolve(fakeTokens({ sub: '123', id: '456' })),
+        users,
+      );
+
+      const result = await service.signIn(payload, 'code-1', payload.state);
+
+      expect(users.setTelegramId).toHaveBeenCalledWith(11, '123');
+      expect(users.create).not.toHaveBeenCalled();
+      expect(result.user.id).toBe(11);
+      expect(result.user.telegram_id).toBe('123');
+    });
+
+    it('merges the bot-created account into the sub account', async () => {
+      const existing = { ...existingUser, telegram_user_id: null };
+      const botUser: StubUser = {
+        ...existingUser,
+        id: 11,
+        email: null,
+        telegram_id: null,
+        telegram_user_id: '456',
+      };
+      users.findByTelegramId.mockResolvedValue(existing);
+      users.findByTelegramUserId.mockResolvedValue(botUser);
+      users.mergeTelegramAccounts.mockResolvedValue({
+        ...existing,
+        telegram_user_id: '456',
+      });
+      const service = buildService(
+        () => Promise.resolve(fakeTokens({ sub: '123', id: 456 })),
+        users,
+      );
+
+      const result = await service.signIn(payload, 'code-1', payload.state);
+
+      expect(users.mergeTelegramAccounts).toHaveBeenCalledWith(
+        existing.id,
+        botUser.id,
+        '456',
+      );
+      expect(users.create).not.toHaveBeenCalled();
+      expect(result.user.id).toBe(existing.id);
+      expect(result.user.telegram_user_id).toBe('456');
+    });
+
+    it('does not link accounts when the id claim is missing', async () => {
+      const existing = { ...existingUser, telegram_user_id: null };
+      users.findByTelegramId.mockResolvedValue(existing);
+      const service = buildService(
+        () => Promise.resolve(fakeTokens({ sub: '123' })),
+        users,
+      );
+
+      const result = await service.signIn(payload, 'code-1', payload.state);
+
+      expect(users.findByTelegramUserId).not.toHaveBeenCalled();
+      expect(users.setTelegramUserId).not.toHaveBeenCalled();
+      expect(users.setTelegramId).not.toHaveBeenCalled();
+      expect(users.mergeTelegramAccounts).not.toHaveBeenCalled();
+      expect(result.user.id).toBe(existing.id);
+    });
+
+    it('ignores invalid numeric id claims', async () => {
+      for (const id of [0, -5, 0.5, 'not-a-number', '000', '00123']) {
+        users.findByTelegramId.mockResolvedValue(null);
+        users.create.mockResolvedValue({
+          ...existingUser,
+          id: 9,
+          email: null,
+        });
+        const service = buildService(
+          () => Promise.resolve(fakeTokens({ sub: '123', id })),
+          users,
+        );
+
+        await service.signIn(payload, 'code-1', payload.state);
+      }
+
+      expect(users.findByTelegramUserId).not.toHaveBeenCalled();
+      expect(users.create).toHaveBeenCalledTimes(6);
+      for (const call of users.create.mock.calls) {
+        expect(call[0] as Record<string, unknown>).not.toHaveProperty(
+          'telegram_user_id',
+        );
+      }
     });
   });
 

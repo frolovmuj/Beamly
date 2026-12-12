@@ -6,7 +6,8 @@ model User {
   name        String?
   password    String?
   github_id   String?  @unique
-  telegram_id String?  @unique
+  telegram_id      String?  @unique
+  telegram_user_id String?  @unique
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now())
 }

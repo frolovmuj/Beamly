@@ -4,11 +4,14 @@ import { ThrottlerModule } from '@nestjs/throttler';
 
 import { AuthModule } from '../auth/auth.module.js';
 import { LiveKitService } from './livekit.service.js';
+import {
+  CREATE_MEETING_LIMIT,
+  CREATE_MEETING_WINDOW_MS,
+} from './meeting-throttle.js';
 import { MeetingsController } from './meetings.controller.js';
 import { MeetingsCron } from './meetings.cron.js';
 import { MeetingsService } from './meetings.service.js';
 
-const ONE_HOUR_MS = 60 * 60 * 1000;
 const ONE_MINUTE_MS = 60 * 1000;
 
 @Module({
@@ -16,7 +19,11 @@ const ONE_MINUTE_MS = 60 * 1000;
     AuthModule,
     ThrottlerModule.forRoot({
       throttlers: [
-        { name: 'create-meeting', ttl: ONE_HOUR_MS, limit: 10 },
+        {
+          name: 'create-meeting',
+          ttl: CREATE_MEETING_WINDOW_MS,
+          limit: CREATE_MEETING_LIMIT,
+        },
         { name: 'issue-token', ttl: ONE_MINUTE_MS, limit: 30 },
       ],
     }),
@@ -24,5 +31,6 @@ const ONE_MINUTE_MS = 60 * 1000;
   ],
   controllers: [MeetingsController],
   providers: [MeetingsService, LiveKitService, MeetingsCron],
+  exports: [MeetingsService],
 })
 export class MeetingsModule {}
