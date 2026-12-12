@@ -8,6 +8,7 @@
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
     "test": "vitest run",
+    "lint:fsd": "steiger src --fail-on-warnings",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "shadcn": "node ./scripts/shadcn.mjs"
   },

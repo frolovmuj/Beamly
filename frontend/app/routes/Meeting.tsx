@@ -1,4 +1,4 @@
-import { MeetingPage } from '@pages/MeetingPage';
+import { MeetingPage } from '@pages/meeting';
 
 export default function Meeting() {
   return <MeetingPage />;
