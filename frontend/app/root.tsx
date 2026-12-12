@@ -10,10 +10,11 @@ import {
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 
-import { Header } from '@widgets/Header';
+import { Header } from '@app/layouts/Header';
 
-import { queryClient } from '@shared/api/query-client';
-import { AuthLoader } from '@shared/auth/AuthLoader';
+import { AuthLoader } from '@entities/session';
+
+import { queryClient } from '@shared/api';
 
 import type { Route } from './+types/root';
 import './app.css';

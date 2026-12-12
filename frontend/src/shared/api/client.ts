@@ -4,8 +4,8 @@ import axios, {
   isAxiosError,
 } from 'axios';
 
-import { authStore } from '@shared/auth/auth-store';
-import type { AuthTokens } from '@shared/auth/types';
+import { authStore } from './auth-store';
+import type { AuthTokens } from './types';
 
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 

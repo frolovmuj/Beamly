@@ -8,5 +8,3 @@ export const queryClient = new QueryClient({
     },
   },
 });
-
-export const authQueryKey = ['auth'] as const;

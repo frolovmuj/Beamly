@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-12 — Meeting layouts, device status and local screen recording
+
+**Decision.** Each viewer starts in speaker view. The top-right picker switches between speaker view and an equal grid (one camera or placeholder per participant plus each active share). Only the expand icon on a camera or share tile pins it locally; collapsing it or losing that tile restores the previous view. Speaker and share selection continue in the background. Every tile shows the owner's actual microphone and camera state, even on a screen share.
+
+The round record icon next to screen sharing in the bottom toolbar asks the browser for a display surface with optional audio. `MediaRecorder` records only the returned stream, without publishing it to LiveKit, opening a microphone, or uploading data. Stopping from the room or browser, or leaving the room, finalizes a local WebM or MP4 download. Available audio, capture permissions and the download location depend on the browser. Closing the tab before finalization can lose the recording.
+
+**Why.** The user requested per-viewer layouts, explicit device indicators and local recording. This supersedes the earlier single-layout and no-recording limits, without changing meeting access, speaker timing, concurrent share priority or server behavior.
+
 ## 2026-12-10 — Telegram login via official OIDC
 
 **Decision.** The auth page gets a third button, "Continue with Telegram", next to GitHub. Sign-in runs through Telegram's official OpenID Connect provider at `https://oauth.telegram.org` (the legacy iframe Login Widget is archived): `GET /api/auth/telegram` generates a random `state` and a PKCE code verifier, stores them in a 10-minute HttpOnly `telegram_oauth` cookie scoped to `/api/auth/telegram`, and redirects to Telegram's authorization endpoint with `scope=openid profile`. `GET /api/auth/telegram/callback` validates the state, exchanges the code with PKCE, validates the ID token (signature via Telegram's JWKS, `iss`, `aud`, `exp`), finds or creates the user, issues the same JWT access/refresh pair as the other flows, sets the refresh cookie, and redirects to the frontend. Failures redirect to `/auth?error=telegram_invalid_state` or `telegram_error` with Russian copy. The code exchange and ID-token validation use the new backend dependency `openid-client` v6 (Arctic has no Telegram provider and does not verify ID tokens).
