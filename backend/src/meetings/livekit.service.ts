@@ -1,10 +1,16 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import {
   AccessToken,
+  type ParticipantInfo,
   RoomServiceClient,
   ServerError,
+  TrackSource,
 } from 'livekit-server-sdk';
 
 import {
@@ -49,6 +55,58 @@ export class LiveKitService {
     } catch (error) {
       if (!isLiveKitNotFound(error)) {
         throw error;
+      }
+    }
+  }
+
+  async participant(room: string, identity: string) {
+    try {
+      const participant = await this.client().rooms.getParticipant(
+        room,
+        identity,
+      );
+      return participant.identity === identity ? participant : null;
+    } catch (error) {
+      if (isLiveKitNotFound(error)) return null;
+      throw new ServiceUnavailableException('livekit_unavailable');
+    }
+  }
+
+  async mute(
+    room: string,
+    participant: ParticipantInfo,
+    source: 'microphone' | 'camera',
+  ) {
+    const track = participant.tracks.find(
+      (track) =>
+        (source === 'microphone' && track.source === TrackSource.MICROPHONE) ||
+        (source === 'camera' && track.source === TrackSource.CAMERA),
+    );
+    if (!track?.sid) throw new NotFoundException('track_not_found');
+
+    try {
+      await this.client().rooms.mutePublishedTrack(
+        room,
+        participant.identity,
+        track.sid,
+        true,
+      );
+    } catch (error) {
+      if (isLiveKitNotFound(error))
+        throw new NotFoundException('track_not_found');
+      throw new ServiceUnavailableException('livekit_unavailable');
+    }
+  }
+
+  async removeParticipant(room: string, identity: string) {
+    try {
+      await this.client().rooms.removeParticipant(room, identity, {
+        // Revoke past tokens without LiveKit's default extra minute after removal.
+        revokeTokenTs: BigInt(Math.floor(Date.now() / 1000) + 1),
+      });
+    } catch (error) {
+      if (!isLiveKitNotFound(error)) {
+        throw new ServiceUnavailableException('livekit_unavailable');
       }
     }
   }

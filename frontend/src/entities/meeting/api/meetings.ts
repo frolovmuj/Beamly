@@ -11,7 +11,7 @@ export type MeetingAccess = {
   livekitUrl: string;
 };
 
-export type MeetingJoinFailure = 'not_found' | 'full' | 'name' | 'other';
+export type MeetingJoinFailure = 'not_found' | 'full' | 'name' | 'requested' | 'other';
 
 export async function createMeeting() {
   const { data } = await api.post<CreatedMeeting>('/api/meetings');
@@ -30,6 +30,10 @@ export async function issueMeetingToken(meetingId: string, displayName?: string)
 export function meetingJoinFailure(error: unknown): MeetingJoinFailure {
   if (!(error instanceof ApiError)) {
     return 'other';
+  }
+
+  if (error.status === 403 && error.message === 'join_requested') {
+    return 'requested';
   }
 
   if (error.status === 404) {

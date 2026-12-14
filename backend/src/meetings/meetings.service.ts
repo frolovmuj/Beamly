@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -12,13 +13,14 @@ import type {} from 'temporal-spec/global';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { LiveKitService } from './livekit.service.js';
 import {
+  GUEST_IDENTITY_PATTERN,
   accountName,
   canIssueToken,
-  createGuestIdentity,
   createMeetingId,
   isMeetingExpired,
   isMeetingId,
   meetingExpiresAt,
+  moderationId,
   userIdentity,
 } from './meeting-rules.js';
 
@@ -73,20 +75,12 @@ export class MeetingsService {
     };
   }
 
-  async issueToken(input: {
-    meetingId: string;
-    user?: MeetingUser | null;
-    displayName?: string;
-  }) {
-    const participant = this.participant(input.user, input.displayName);
-
-    if (!isMeetingId(input.meetingId)) {
+  async activeMeeting(id: string) {
+    if (!isMeetingId(id)) {
       throw new NotFoundException('meeting_not_found');
     }
 
-    const meeting = await this.prisma.db.Meeting.first({
-      id: input.meetingId,
-    });
+    const meeting = await this.prisma.db.Meeting.first({ id });
 
     if (!meeting) {
       throw new NotFoundException('meeting_not_found');
@@ -97,8 +91,27 @@ export class MeetingsService {
       throw new NotFoundException('meeting_not_found');
     }
 
+    return meeting;
+  }
+
+  async issueToken(input: {
+    meetingId: string;
+    user?: MeetingUser | null;
+    displayName?: string;
+    guestIdentity?: string;
+  }) {
+    const participant = this.participant(
+      input.user,
+      input.displayName,
+      input.guestIdentity,
+    );
+    const meeting = await this.activeMeeting(input.meetingId);
+    const id = moderationId(meeting.id, participant.identity);
+    await this.checkAdmission(id);
     const identities = await this.livekit.participantIdentities(meeting.id);
 
+    // A block can land while LiveKit is listing participants.
+    await this.checkAdmission(id);
     if (!canIssueToken(identities, participant.identity)) {
       throw new ConflictException('meeting_full');
     }
@@ -108,11 +121,25 @@ export class MeetingsService {
       identity: participant.identity,
       name: participant.name,
     });
+    // Removal can revoke prior tokens before signing finishes.
+    await this.checkAdmission(id);
 
     return {
       token,
       livekitUrl: this.livekit.url(),
     };
+  }
+
+  private async checkAdmission(id: string) {
+    const moderation = this.prisma.db.MeetingModeration;
+    const entry = await moderation.first({ id });
+    if (!entry?.blocked) return;
+    if (!entry.requested) {
+      await moderation
+        .where({ id, blocked: true, requested: false })
+        .update({ requested: true });
+    }
+    throw new ForbiddenException('join_requested');
   }
 
   async purgeExpired(now = new Date()) {
@@ -123,12 +150,8 @@ export class MeetingsService {
     for (const meeting of expired) {
       try {
         await this.deleteMeeting(meeting.id);
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : 'unknown error';
-        this.logger.error(
-          `Failed to delete expired meeting ${meeting.id}: ${message}`,
-        );
+      } catch {
+        this.logger.error(`Failed to delete expired meeting ${meeting.id}`);
       }
     }
   }
@@ -136,6 +159,7 @@ export class MeetingsService {
   private participant(
     user: MeetingUser | null | undefined,
     displayName: string | undefined,
+    guestIdentity?: string,
   ) {
     if (user) {
       return {
@@ -150,13 +174,17 @@ export class MeetingsService {
       throw new BadRequestException('display_name_required');
     }
 
-    return {
-      identity: createGuestIdentity(),
-      name,
-    };
+    if (!guestIdentity || !GUEST_IDENTITY_PATTERN.test(guestIdentity)) {
+      throw new ForbiddenException();
+    }
+    return { identity: guestIdentity, name };
   }
 
   private async deleteMeeting(id: string) {
+    await this.prisma.db.MeetingModeration.where({
+      meetingId: id,
+    }).deleteAndCount();
+
     if (this.livekit.isConfigured()) {
       await this.livekit.deleteRoom(id);
     }

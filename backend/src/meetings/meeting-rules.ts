@@ -6,6 +6,11 @@ export const EMPTY_ROOM_TIMEOUT_SECONDS = 300;
 export const MEETING_TOKEN_TTL = '6h';
 
 const MEETING_ID_PATTERN = /^[A-Za-z0-9_-]{22}$/;
+export const GUEST_IDENTITY_PATTERN = /^guest:[A-Za-z0-9_-]{22}$/;
+
+export function moderationId(meetingId: string, identity: string): string {
+  return `${meetingId}:${identity}`;
+}
 
 export function createMeetingId(): string {
   return randomBytes(16).toString('base64url');

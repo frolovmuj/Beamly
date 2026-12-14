@@ -16,11 +16,13 @@ import {
   Phone,
   Settings,
   Smile,
+  Users,
   Video,
   VideoOff,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
+import type { RoomPanel } from '../lib/room-panel';
 import { ReactionPicker } from './ReactionPicker';
 import { ScreenRecordingButton } from './ScreenRecordingButton';
 
@@ -29,16 +31,18 @@ const ctl =
 
 export function ControlCapsule({
   onLeave,
-  chatOpen,
-  onToggleChat,
+  panel,
+  onTogglePanel,
+  unread,
   settingsOpen,
   onOpenSettings,
   settingsTriggerRef,
   onSendReaction,
 }: {
-  onLeave: () => void;
-  chatOpen: boolean;
-  onToggleChat: () => void;
+  onLeave: (disconnect: () => Promise<void>) => void;
+  panel: RoomPanel | null;
+  onTogglePanel: (panel: RoomPanel) => void;
+  unread: number;
   settingsOpen: boolean;
   onOpenSettings: () => void;
   settingsTriggerRef: RefObject<HTMLButtonElement | null>;
@@ -82,17 +86,16 @@ export function ControlCapsule({
       .catch(() => undefined);
   };
 
-  const leave = () => {
-    onLeave();
-    room.disconnect();
-  };
+  const chatOpen = panel === 'chat';
+  const participantsOpen = panel === 'participants';
+  const showUnread = !chatOpen && unread > 0;
 
   return (
     <div className="flex justify-center max-sm:-mx-2">
       <div
         role="toolbar"
         aria-label="Управление встречей"
-        className="flex min-w-0 items-center gap-1 rounded-[28px] border border-white/10 bg-[rgba(20,20,20,.9)] p-1.5 max-sm:gap-0 max-sm:p-1"
+        className="flex max-w-full min-w-0 items-center gap-1 rounded-[28px] border border-white/10 bg-[rgba(20,20,20,.9)] p-1.5 max-sm:gap-0 max-sm:p-1"
       >
         <button
           type="button"
@@ -180,15 +183,36 @@ export function ControlCapsule({
         </div>
         <button
           type="button"
-          className={chatOpen ? `${ctl} bg-white/14 text-white!` : ctl}
+          className={`${ctl} relative`}
+          aria-label="Участники"
+          aria-controls={participantsOpen ? 'meeting-participants' : undefined}
+          aria-pressed={participantsOpen}
+          aria-expanded={participantsOpen}
+          onClick={() => onTogglePanel('participants')}
+        >
+          <Users aria-hidden className="size-5" strokeWidth={1.5} />
+        </button>
+        <button
+          type="button"
+          className={`${ctl} relative`}
           aria-label="Чат"
+          aria-describedby={showUnread ? 'meeting-chat-unread' : undefined}
           aria-controls="meeting-chat"
           aria-pressed={chatOpen}
           aria-expanded={chatOpen}
-          onClick={onToggleChat}
+          onClick={() => onTogglePanel('chat')}
         >
           <MessageSquare className="size-5" strokeWidth={1.5} />
+          {showUnread && (
+            <span
+              aria-hidden
+              className="absolute top-1 right-1 size-2 rounded-full bg-rose-400 ring-1 ring-[#141414]"
+            />
+          )}
         </button>
+        <span id="meeting-chat-unread" className="sr-only" role="status">
+          {showUnread ? 'Есть новые сообщения в чате' : ''}
+        </span>
         <button
           type="button"
           className={settingsOpen ? `${ctl} bg-white/14 text-white!` : ctl}
@@ -209,7 +233,7 @@ export function ControlCapsule({
           type="button"
           className="inline-flex h-11 w-16 min-w-0 items-center justify-center rounded-[22px] border-0 bg-[#d9363e] text-white hover:bg-[#e5484d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6e6e6] max-sm:h-[42px] max-sm:w-[49px]"
           aria-label="Выйти"
-          onClick={leave}
+          onClick={() => onLeave(() => room.disconnect())}
         >
           <Phone className="size-5 rotate-[135deg]" strokeWidth={1.5} />
         </button>

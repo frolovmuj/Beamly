@@ -18,3 +18,14 @@ model Meeting {
   createdAt DateTime @default(now())
   expiresAt DateTime
 }
+
+model MeetingModeration {
+  id        String  @id
+  meetingId String
+  identity  String
+  name      String
+  blocked   Boolean
+  requested Boolean
+
+  @@index([meetingId])
+}
