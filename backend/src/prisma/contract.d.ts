@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'e5175285cb82a1dd1a5d184bc276063a08b41405e42c365c3e0925f43cc27a11'>;
+  StorageHashBase<'2b8ba0ceced5fbe66322ad9c44d72225f6fb19830273713cc7e6470ca9f8afd9'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -247,6 +247,14 @@ export type FieldOutputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly expiresAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
+    readonly MeetingModeration: {
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly meetingId: CodecTypes['pg/text@1']['output'];
+      readonly identity: CodecTypes['pg/text@1']['output'];
+      readonly name: CodecTypes['pg/text@1']['output'];
+      readonly blocked: CodecTypes['pg/bool@1']['output'];
+      readonly requested: CodecTypes['pg/bool@1']['output'];
+    };
     readonly User: {
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'] | null;
@@ -268,6 +276,14 @@ export type FieldInputTypes = {
       readonly hostId: CodecTypes['pg/int4@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly expiresAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly MeetingModeration: {
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly meetingId: CodecTypes['pg/text@1']['input'];
+      readonly identity: CodecTypes['pg/text@1']['input'];
+      readonly name: CodecTypes['pg/text@1']['input'];
+      readonly blocked: CodecTypes['pg/bool@1']['input'];
+      readonly requested: CodecTypes['pg/bool@1']['input'];
     };
     readonly User: {
       readonly id: CodecTypes['pg/int4@1']['input'];
@@ -291,6 +307,14 @@ export type StorageColumnTypes = {
       readonly hostId: CodecTypes['pg/int4@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
     };
+    readonly meetingModeration: {
+      readonly blocked: CodecTypes['pg/bool@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly identity: CodecTypes['pg/text@1']['output'];
+      readonly meetingId: CodecTypes['pg/text@1']['output'];
+      readonly name: CodecTypes['pg/text@1']['output'];
+      readonly requested: CodecTypes['pg/bool@1']['output'];
+    };
     readonly user: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'] | null;
@@ -312,6 +336,14 @@ export type StorageColumnInputTypes = {
       readonly expiresAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly hostId: CodecTypes['pg/int4@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
+    };
+    readonly meetingModeration: {
+      readonly blocked: CodecTypes['pg/bool@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly identity: CodecTypes['pg/text@1']['input'];
+      readonly meetingId: CodecTypes['pg/text@1']['input'];
+      readonly name: CodecTypes['pg/text@1']['input'];
+      readonly requested: CodecTypes['pg/bool@1']['input'];
     };
     readonly user: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -372,6 +404,51 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly meetingModeration: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly meetingId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly identity: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly name: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly blocked: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                };
+                readonly requested: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'meetingModeration_meetingId_idx_ebb79f08';
+                  readonly prefix: 'meetingModeration_meetingId_idx';
+                  readonly columns: readonly ['meetingId'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [];
             };
             readonly user: {
@@ -456,6 +533,10 @@ type ContractBase = Omit<
   readonly roots: {
     readonly user: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly meeting: { readonly namespace: 'public' & NamespaceId; readonly model: 'Meeting' };
+    readonly meetingModeration: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MeetingModeration';
+    };
   };
   readonly domain: {
     readonly namespaces: {
@@ -495,6 +576,47 @@ type ContractBase = Omit<
                 readonly hostId: { readonly column: 'hostId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly expiresAt: { readonly column: 'expiresAt' };
+              };
+            };
+          };
+          readonly MeetingModeration: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly meetingId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly identity: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly blocked: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly requested: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'meetingModeration';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly meetingId: { readonly column: 'meetingId' };
+                readonly identity: { readonly column: 'identity' };
+                readonly name: { readonly column: 'name' };
+                readonly blocked: { readonly column: 'blocked' };
+                readonly requested: { readonly column: 'requested' };
               };
             };
           };

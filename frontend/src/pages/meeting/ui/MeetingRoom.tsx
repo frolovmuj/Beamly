@@ -6,7 +6,10 @@ import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react';
 
 import { meetingStageStore } from '@entities/meeting';
 
+import { createJoinSound } from '../lib/join-sound';
 import { resolvePinnedTile, togglePinnedTile } from '../lib/pinned-tile';
+import { createRoomExit } from '../lib/room-exit';
+import { type RoomPanel, toggleRoomPanel } from '../lib/room-panel';
 import type { MainTile } from '../lib/select-main-speaker';
 import { participantVolumeStore } from '../model/participant-volume-store';
 import { type RoomLayout, gridTiles, sideTiles } from '../model/room-layout';
@@ -20,6 +23,7 @@ import { ControlCapsule } from './ControlCapsule';
 import { LayoutPicker } from './LayoutPicker';
 import { ParticipantGrid } from './ParticipantGrid';
 import { ParticipantVolumeSync } from './ParticipantVolumeSync';
+import { ParticipantsPanel } from './ParticipantsPanel';
 import { ReactionLayer } from './ReactionLayer';
 import { RoomStage } from './RoomStage';
 import { SideParticipants } from './SideParticipants';
@@ -34,18 +38,21 @@ function RoomBody({
   onLeave,
   startedAt,
 }: {
-  onLeave: () => void;
+  onLeave: (disconnect: () => Promise<void>) => void;
   startedAt: number | null;
 }) {
   const { selection, participants, tracks, shares } = useSpeakerSelection();
   const [layout, setLayout] = useState<RoomLayout>('speaker');
   const [pinnedTile, setPinnedTile] = useState<MainTile>(null);
-  const [chatOpen, setChatOpen] = useState(false);
+  const [panel, setPanel] = useState<RoomPanel | null>(null);
+  const [unread, setUnread] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
   const { snapshot, setEnabled } = useNoiseSuppression();
   const { reactions, sendReaction } = useReactions();
-  const toggleChat = () => setChatOpen((open) => !open);
+  const togglePanel = (target: RoomPanel) =>
+    setPanel((current) => toggleRoomPanel(current, target));
+  const closePanel = () => setPanel(null);
   const identities = participants.map((participant) => participant.identity);
   const validPin = resolvePinnedTile(
     pinnedTile,
@@ -72,7 +79,7 @@ function RoomBody({
     <>
       <RoomAudioRenderer />
       <ParticipantVolumeSync />
-      <header className="grid grid-cols-[1fr_auto_1fr] items-center [&>time]:col-start-2 px-4 pt-4 sm:px-5 sm:pt-5">
+      <header className="grid grid-cols-[1fr_auto_1fr] items-center px-4 pt-4 sm:px-5 sm:pt-5 [&>time]:col-start-2">
         <CallTimer startedAt={startedAt} />
         <LayoutPicker
           layout={layout}
@@ -107,8 +114,9 @@ function RoomBody({
             <ReactionLayer reactions={reactions} />
             <ControlCapsule
               onLeave={onLeave}
-              chatOpen={chatOpen}
-              onToggleChat={toggleChat}
+              panel={panel}
+              onTogglePanel={togglePanel}
+              unread={unread}
               settingsOpen={settingsOpen}
               onOpenSettings={() => setSettingsOpen(true)}
               settingsTriggerRef={settingsTriggerRef}
@@ -123,7 +131,14 @@ function RoomBody({
             {...sideProps}
           />
         )}
-        <ChatPanel open={chatOpen} onClose={() => setChatOpen(false)} />
+        <ChatPanel
+          open={panel === 'chat'}
+          onClose={closePanel}
+          onUnreadChange={setUnread}
+        />
+        {panel === 'participants' && (
+          <ParticipantsPanel participants={participants} onClose={closePanel} />
+        )}
         <AudioSettingsDialog
           open={settingsOpen}
           onOpenChange={setSettingsOpen}
@@ -146,16 +161,18 @@ export function MeetingRoom({
   onFatal: () => void;
 }) {
   const navigate = useNavigate();
-  const leaving = useRef(false);
+  const [exit] = useState(createRoomExit);
+  const [joinSound] = useState(createJoinSound);
   const [startedAt, setStartedAt] = useState<number | null>(null);
 
   useEffect(() => {
     meetingStageStore.setOpen(true);
     return () => {
+      joinSound.stop();
       meetingStageStore.setOpen(false);
       participantVolumeStore.reset();
     };
-  }, []);
+  }, [joinSound]);
 
   return (
     <div
@@ -174,21 +191,18 @@ export function MeetingRoom({
         audio={false}
         video={false}
         className="relative flex h-full flex-col bg-transparent"
-        onConnected={() => setStartedAt((current) => current ?? Date.now())}
+        onConnected={() => {
+          if (exit.leaving) return;
+          setStartedAt((current) => current ?? Date.now());
+          joinSound.play();
+        }}
         onDisconnected={() => {
-          if (leaving.current) {
-            navigate('/');
-            return;
-          }
-
-          onFatal();
+          exit.disconnected(onFatal);
         }}
       >
         <RoomBody
           startedAt={startedAt}
-          onLeave={() => {
-            leaving.current = true;
-          }}
+          onLeave={(disconnect) => exit.leave(navigate, disconnect)}
         />
       </LiveKitRoom>
     </div>

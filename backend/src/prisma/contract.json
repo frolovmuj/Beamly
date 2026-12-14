@@ -8,6 +8,10 @@
       "model": "Meeting",
       "namespace": "public"
     },
+    "meetingModeration": {
+      "model": "MeetingModeration",
+      "namespace": "public"
+    },
     "user": {
       "model": "User",
       "namespace": "public"
@@ -66,6 +70,77 @@
               },
               "namespaceId": "public",
               "table": "meeting"
+            }
+          },
+          "MeetingModeration": {
+            "fields": {
+              "blocked": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "identity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "meetingId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "requested": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "blocked": {
+                  "column": "blocked"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "identity": {
+                  "column": "identity"
+                },
+                "meetingId": {
+                  "column": "meetingId"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "requested": {
+                  "column": "requested"
+                }
+              },
+              "namespaceId": "public",
+              "table": "meetingModeration"
             }
           },
           "User": {
@@ -224,6 +299,57 @@
               },
               "uniques": []
             },
+            "meetingModeration": {
+              "columns": {
+                "blocked": {
+                  "codecId": "pg/bool@1",
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "identity": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "meetingId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "requested": {
+                  "codecId": "pg/bool@1",
+                  "nativeType": "bool",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "meetingId"
+                  ],
+                  "name": "meetingModeration_meetingId_idx_ebb79f08",
+                  "prefix": "meetingModeration_meetingId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "user": {
               "columns": {
                 "createdAt": {
@@ -325,7 +451,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e5175285cb82a1dd1a5d184bc276063a08b41405e42c365c3e0925f43cc27a11"
+    "storageHash": "2b8ba0ceced5fbe66322ad9c44d72225f6fb19830273713cc7e6470ca9f8afd9"
   },
   "capabilities": {
     "postgres": {
