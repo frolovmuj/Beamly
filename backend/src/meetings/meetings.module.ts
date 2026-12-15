@@ -41,5 +41,6 @@ const ONE_MINUTE_MS = 60 * 1000;
     GuestIdentityService,
     ModerationService,
   ],
+  exports: [MeetingsService],
 })
 export class MeetingsModule {}
