@@ -20,6 +20,7 @@ import {
   Video,
   VideoOff,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import type { RoomPanel } from '../lib/room-panel';
@@ -48,6 +49,7 @@ export function ControlCapsule({
   settingsTriggerRef: RefObject<HTMLButtonElement | null>;
   onSendReaction: (emoji: string) => void;
 }) {
+  const { t } = useTranslation();
   const room = useRoomContext();
   const {
     localParticipant,
@@ -61,9 +63,9 @@ export function ControlCapsule({
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      toast('Ссылка скопирована');
+      toast(t('meeting.room.linkCopied'));
     } catch {
-      toast('Не удалось скопировать ссылку');
+      toast(t('meeting.room.copyFailed'));
     }
   };
 
@@ -94,13 +96,13 @@ export function ControlCapsule({
     <div className="flex justify-center max-sm:-mx-2">
       <div
         role="toolbar"
-        aria-label="Управление встречей"
+        aria-label={t('meeting.room.toolbar')}
         className="flex max-w-full min-w-0 items-center gap-1 rounded-[28px] border border-white/10 bg-[rgba(20,20,20,.9)] p-1.5 max-sm:gap-0 max-sm:p-1"
       >
         <button
           type="button"
           className={ctl}
-          aria-label="Скопировать ссылку"
+          aria-label={t('meeting.room.copyLink')}
           onClick={() => void copyLink()}
         >
           <Link2 className="size-5" strokeWidth={1.5} />
@@ -112,7 +114,7 @@ export function ControlCapsule({
         <button
           type="button"
           className={ctl}
-          aria-label="Микрофон"
+          aria-label={t('meeting.room.microphone')}
           aria-pressed={isMicrophoneEnabled}
           onClick={toggleMic}
         >
@@ -125,14 +127,14 @@ export function ControlCapsule({
         <MediaDeviceMenu
           kind="audioinput"
           requestPermissions
-          aria-label="Выбор микрофона"
+          aria-label={t('meeting.room.selectMicrophone')}
         >
           <ChevronDown className="size-3.5" strokeWidth={1.75} />
         </MediaDeviceMenu>
         <button
           type="button"
           className={ctl}
-          aria-label="Камера"
+          aria-label={t('meeting.room.camera')}
           aria-pressed={isCameraEnabled}
           onClick={toggleCamera}
         >
@@ -145,14 +147,14 @@ export function ControlCapsule({
         <MediaDeviceMenu
           kind="videoinput"
           requestPermissions
-          aria-label="Выбор камеры"
+          aria-label={t('meeting.room.selectCamera')}
         >
           <ChevronDown className="size-3.5" strokeWidth={1.75} />
         </MediaDeviceMenu>
         <button
           type="button"
           className={isScreenShareEnabled ? `${ctl} bg-white/14 text-white!` : ctl}
-          aria-label="Демонстрация экрана"
+          aria-label={t('meeting.room.screenShare')}
           aria-pressed={isScreenShareEnabled}
           onClick={toggleShare}
         >
@@ -163,7 +165,7 @@ export function ControlCapsule({
           <button
             type="button"
             className={ctl}
-            aria-label="Реакции"
+            aria-label={t('meeting.room.reactions')}
             aria-haspopup="dialog"
             aria-expanded={reactionsOpen}
             onClick={() => setReactionsOpen((open) => !open)}
@@ -184,7 +186,7 @@ export function ControlCapsule({
         <button
           type="button"
           className={`${ctl} relative`}
-          aria-label="Участники"
+          aria-label={t('meeting.room.participants')}
           aria-controls={participantsOpen ? 'meeting-participants' : undefined}
           aria-pressed={participantsOpen}
           aria-expanded={participantsOpen}
@@ -195,7 +197,7 @@ export function ControlCapsule({
         <button
           type="button"
           className={`${ctl} relative`}
-          aria-label="Чат"
+          aria-label={t('meeting.room.chat')}
           aria-describedby={showUnread ? 'meeting-chat-unread' : undefined}
           aria-controls="meeting-chat"
           aria-pressed={chatOpen}
@@ -211,12 +213,12 @@ export function ControlCapsule({
           )}
         </button>
         <span id="meeting-chat-unread" className="sr-only" role="status">
-          {showUnread ? 'Есть новые сообщения в чате' : ''}
+          {showUnread ? t('meeting.room.unreadMessages') : ''}
         </span>
         <button
           type="button"
           className={settingsOpen ? `${ctl} bg-white/14 text-white!` : ctl}
-          aria-label="Настройки"
+          aria-label={t('meeting.room.settings')}
           aria-haspopup="dialog"
           aria-expanded={settingsOpen}
           aria-controls="meeting-settings"
@@ -232,7 +234,7 @@ export function ControlCapsule({
         <button
           type="button"
           className="inline-flex h-11 w-16 min-w-0 items-center justify-center rounded-[22px] border-0 bg-[#d9363e] text-white hover:bg-[#e5484d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6e6e6] max-sm:h-[42px] max-sm:w-[49px]"
-          aria-label="Выйти"
+          aria-label={t('meeting.room.leave')}
           onClick={() => onLeave(() => room.disconnect())}
         >
           <Phone className="size-5 rotate-[135deg]" strokeWidth={1.5} />

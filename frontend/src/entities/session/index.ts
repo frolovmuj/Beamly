@@ -9,7 +9,5 @@ export {
 } from './model/auth-queries';
 export {
   githubAuthorizeUrl,
-  githubErrorMessage,
   telegramAuthorizeUrl,
-  telegramErrorMessage,
 } from './api/auth';

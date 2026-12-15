@@ -1,5 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 
+import { useTranslation } from 'react-i18next';
+
 import { REACTION_EMOJI } from '../lib/reaction-transport';
 
 export function ReactionPicker({
@@ -11,6 +13,7 @@ export function ReactionPicker({
   onPick: (emoji: string) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const pickerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,7 +40,7 @@ export function ReactionPicker({
     <div
       ref={pickerRef}
       role="dialog"
-      aria-label="Реакции"
+      aria-label={t('meeting.room.reactions')}
       className="absolute bottom-full left-1/2 z-50 mb-3 -translate-x-1/2 rounded-2xl border border-white/10 bg-[rgba(20,20,20,.95)] p-2 shadow-[0_12px_40px_rgba(0,0,0,.5)] backdrop-blur-xl"
     >
       {/* A shrink-to-fit grid can collapse its 1fr columns without a width. */}

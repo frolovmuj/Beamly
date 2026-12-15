@@ -1,6 +1,7 @@
 import { Tooltip } from '@base-ui/react/tooltip';
 
 import { type Participant } from 'livekit-client';
+import { useTranslation } from 'react-i18next';
 
 import {
   getConnectionQualityPresentation,
@@ -19,6 +20,7 @@ export function QualityBars({
   participant: Participant;
   stage: boolean;
 }) {
+  const { t } = useTranslation();
   const quality: QualityLevel = useConnectionQuality(participant);
 
   if (quality === 'unknown') {
@@ -61,7 +63,7 @@ export function QualityBars({
       <Tooltip.Portal>
         <Tooltip.Positioner sideOffset={6}>
           <Tooltip.Popup className="z-50 rounded-lg bg-[rgba(10,10,10,.85)] px-2 py-1 text-xs text-white shadow-lg">
-            {presentation.label}
+            {t(`meeting.quality.${quality}`)}
           </Tooltip.Popup>
         </Tooltip.Positioner>
       </Tooltip.Portal>

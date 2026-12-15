@@ -11,7 +11,6 @@ describe('getConnectionQualityPresentation', () => {
     expect(presentation.bars).toBe(3);
     expect(presentation.filled).toBe(3);
     expect(presentation.colorClass).toBe('fill-green-400');
-    expect(presentation.label).toBe('Качество связи: отличное');
   });
 
   it('shows two bars filled in green for good', () => {
@@ -19,7 +18,6 @@ describe('getConnectionQualityPresentation', () => {
     expect(presentation.bars).toBe(3);
     expect(presentation.filled).toBe(2);
     expect(presentation.colorClass).toBe('fill-green-400');
-    expect(presentation.label).toBe('Качество связи: хорошее');
   });
 
   it('shows one bar filled in red for poor', () => {
@@ -27,14 +25,12 @@ describe('getConnectionQualityPresentation', () => {
     expect(presentation.bars).toBe(3);
     expect(presentation.filled).toBe(1);
     expect(presentation.colorClass).toBe('fill-red-400');
-    expect(presentation.label).toBe('Качество связи: плохое');
   });
 
   it('shows no filled bars for unknown', () => {
     const presentation = getConnectionQualityPresentation('unknown');
     expect(presentation.bars).toBe(3);
     expect(presentation.filled).toBe(0);
-    expect(presentation.label).toBe('Качество связи: нет данных');
   });
 });
 

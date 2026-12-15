@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router';
 
 import { useMutation } from '@tanstack/react-query';
 import { observer } from 'mobx-react-lite';
+import { useTranslation } from 'react-i18next';
 
 import {
   type MeetingJoinFailure,
@@ -29,24 +30,25 @@ const failureCopy: Record<
   { title: string; message: string }
 > = {
   not_found: {
-    title: 'Встреча не найдена',
-    message: 'Ссылка недействительна или срок встречи истёк.',
+    title: 'meeting.join.notFound.title',
+    message: 'meeting.join.notFound.message',
   },
   full: {
-    title: 'Встреча заполнена',
-    message: 'Уже восемь участников. Войти нельзя.',
+    title: 'meeting.join.full.title',
+    message: 'meeting.join.full.message',
   },
   requested: {
-    title: 'Запрос на вступление отправлен',
-    message: 'Дождитесь одобрения модератора, затем проверьте доступ к встрече.',
+    title: 'meeting.join.requested.title',
+    message: 'meeting.join.requested.message',
   },
   other: {
-    title: 'Не удалось войти',
-    message: 'Попробуйте ещё раз чуть позже.',
+    title: 'meeting.join.other.title',
+    message: 'meeting.join.other.message',
   },
 };
 
 export const MeetingPage = observer(() => {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const [displayName, setDisplayName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
@@ -107,8 +109,8 @@ export const MeetingPage = observer(() => {
   if (!id) {
     return (
       <MeetingNotice
-        title={failureCopy.not_found.title}
-        message={failureCopy.not_found.message}
+        title={t(failureCopy.not_found.title)}
+        message={t(failureCopy.not_found.message)}
       />
     );
   }
@@ -133,12 +135,15 @@ export const MeetingPage = observer(() => {
 
   if (connectionFailed) {
     return (
-      <MeetingNotice title={failureCopy.other.title} message={failureCopy.other.message}>
+      <MeetingNotice
+        title={t(failureCopy.other.title)}
+        message={t(failureCopy.other.message)}
+      >
         <Button type="button" onClick={retry}>
-          Попробовать снова
+          {t('common.retry')}
         </Button>
         <Link to="/" className={buttonVariants({ variant: 'outline' })}>
-          На главную
+          {t('common.backHome')}
         </Link>
       </MeetingNotice>
     );
@@ -157,26 +162,33 @@ export const MeetingPage = observer(() => {
   const notice = sameMeeting && checkingAccess ? 'requested' : failure;
 
   if (authStore.status === 'authenticated' && !notice) {
-    return <MeetingNotice title="Встреча" message="Получаем доступ к встрече…" />;
+    return (
+      <MeetingNotice
+        title={t('meeting.join.loadingTitle')}
+        message={t('meeting.join.loadingMessage')}
+      />
+    );
   }
 
   if (notice && (notice !== 'name' || authStore.status === 'authenticated')) {
     const copy = notice === 'name' ? failureCopy.other : failureCopy[notice];
 
     return (
-      <MeetingNotice title={copy.title} message={copy.message}>
+      <MeetingNotice title={t(copy.title)} message={t(copy.message)}>
         {notice === 'requested' ? (
           <Button type="button" onClick={checkAccess} disabled={checkingAccess}>
-            {checkingAccess ? 'Проверяем доступ…' : 'Проверить доступ'}
+            {checkingAccess
+              ? t('meeting.join.checkingAccess')
+              : t('meeting.join.checkAccess')}
           </Button>
         ) : null}
         {notice === 'other' ? (
           <Button type="button" onClick={retry}>
-            Попробовать снова
+            {t('common.retry')}
           </Button>
         ) : null}
         <Link to="/" className={buttonVariants({ variant: 'outline' })}>
-          На главную
+          {t('common.backHome')}
         </Link>
       </MeetingNotice>
     );
@@ -188,7 +200,7 @@ export const MeetingPage = observer(() => {
     const name = displayName.trim();
 
     if (name.length < 1 || name.length > 40) {
-      setNameError('Введите имя от 1 до 40 символов');
+      setNameError('meeting.join.nameInvalid');
       return;
     }
 
@@ -208,8 +220,8 @@ export const MeetingPage = observer(() => {
   return (
     <MeetingFrame>
       <CardHeader className="guest-join-card__header">
-        <CardTitle>Как вас представить</CardTitle>
-        <CardDescription>Имя увидят остальные участники встречи.</CardDescription>
+        <CardTitle>{t('meeting.join.nameTitle')}</CardTitle>
+        <CardDescription>{t('meeting.join.nameDescription')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form className="guest-join-form" onSubmit={onSubmit}>
@@ -218,8 +230,8 @@ export const MeetingPage = observer(() => {
             name="display-name"
             value={displayName}
             autoComplete="nickname"
-            placeholder="Имя"
-            aria-label="Имя"
+            placeholder={t('meeting.join.namePlaceholder')}
+            aria-label={t('meeting.join.namePlaceholder')}
             className="guest-join-form__input"
             onChange={(event) => {
               setDisplayName(event.target.value);
@@ -228,12 +240,12 @@ export const MeetingPage = observer(() => {
           />
           {nameError || failure === 'name' ? (
             <p className="guest-join-form__error">
-              {nameError ?? 'Введите имя от 1 до 40 символов'}
+              {t(nameError ?? 'meeting.join.nameInvalid')}
             </p>
           ) : null}
           <Button type="submit" className="guest-join-form__submit" disabled={isSubmitting}>
             {isSubmitting ? <span className="guest-join-form__spinner" aria-hidden="true" /> : null}
-            {isSubmitting ? 'Подключаемся…' : 'Войти'}
+            {isSubmitting ? t('meeting.join.joining') : t('meeting.join.join')}
           </Button>
         </form>
       </CardContent>

@@ -5,15 +5,16 @@ import { useNavigate } from 'react-router';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { cn } from 'cn';
 import { type SubmitHandler, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { useLoginMutation } from '@entities/session';
 
-import { ApiError } from '@shared/api';
 import { Button } from '@shared/ui/Button';
 import { Card, CardContent } from '@shared/ui/Card';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@shared/ui/Field';
 import { Input } from '@shared/ui/Input';
 
+import { authErrorKey } from '../model/auth-error';
 import { type LoginValues, loginSchema } from '../model/schemas';
 import { AuthFormHeader, EmailField } from './AuthFields';
 import { ProviderLinks } from './ProviderLinks';
@@ -28,8 +29,9 @@ export function LoginForm({
   ...props
 }: React.ComponentProps<'div'> & LoginFormProps) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const loginMutation = useLoginMutation();
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formErrorKey, setFormErrorKey] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -40,13 +42,13 @@ export function LoginForm({
   });
 
   const onSubmit: SubmitHandler<LoginValues> = async (data) => {
-    setFormError(null);
+    setFormErrorKey(null);
 
     try {
       await loginMutation.mutateAsync(data);
       navigate('/');
     } catch (error) {
-      setFormError(error instanceof ApiError ? error.message : 'Не удалось войти');
+      setFormErrorKey(authErrorKey(error, 'login'));
     }
   };
 
@@ -64,43 +66,45 @@ export function LoginForm({
               />
               <Field className="auth-form__field">
                 <div className="flex items-center">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
+                  <FieldLabel htmlFor="password">{t('auth.password')}</FieldLabel>
                   <a
                     href="#"
                     className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
                   >
-                    Forgot your password?
+                    {t('auth.forgotPassword')}
                   </a>
                 </div>
                 <Input
                   id="password"
                   type="password"
-                  placeholder="Your password"
+                  placeholder={t('auth.passwordPlaceholder')}
                   {...register('password')}
                   required
                 />
                 {errors.password && (
-                  <p className="text-sm text-red-300">{errors.password.message}</p>
+                  <p className="text-sm text-red-300">
+                    {t(errors.password.message ?? '')}
+                  </p>
                 )}
               </Field>
-              {formError ? (
-                <p className="text-sm text-red-300">{formError}</p>
+              {formErrorKey ? (
+                <p className="text-sm text-red-300">{t(formErrorKey)}</p>
               ) : null}
               <Field className="auth-form__actions">
                 <Button type="submit" disabled={isSubmitting}>
-                  Sign in
+                  {t('auth.signIn')}
                 </Button>
               </Field>
               <Field className="auth-form__actions">
                 <ProviderLinks />
                 <FieldDescription className="auth-form__switch">
-                  Нет аккаунта?{' '}
+                  {t('auth.noAccount')}{' '}
                   <button
                     type="button"
                     className="underline underline-offset-4"
                     onClick={() => setIsLogin(false)}
                   >
-                    Зарегистрируйтесь
+                    {t('auth.signUp')}
                   </button>
                 </FieldDescription>
               </Field>

@@ -1,5 +1,19 @@
 # Decisions
 
+## 2026-12-14 — Bilingual UI with i18next
+
+**Decision.** The frontend supports two locales, `en` and `ru`, through `i18next` and `react-i18next`. All user-facing copy — visible text, validation messages, `aria-label`, `title`, placeholders, toasts and empty/error states — lives in `frontend/src/shared/i18n/locales/{en,ru}.json`; a key-parity test keeps both dictionaries in sync. The language switcher renders in the `Header` (all pages including guest join), on the home page and on the auth page. The live meeting room has no switcher: viewers keep the locale they entered with.
+
+The locale is chosen from the `beamly_locale` cookie, then `Accept-Language`, and defaults to English. The root route loader reads the same request headers during SSR and passes the locale to `LocaleProvider`; the client reuses it during hydration, so there is no flash of the wrong language and `<html lang>` is correct. Switching calls `i18n.changeLanguage` without navigation and persists the cookie for a year.
+
+Pure helpers do not return translated copy. `validateChatAttachment` returns `ChatAttachmentError` codes, the screen recorder returns `RecordingError` codes, the noise-suppression controller returns `NoiseSuppressionError` codes, and `formatAttachmentSize` takes a unit translator so byte/KB/MB labels come from the dictionaries. Auth forms map `ApiError` statuses and OAuth callback codes to translation keys; `ApiError` itself no longer carries Russian display strings. Number and size formatting follows the active locale via `Intl`.
+
+**Why.** The user asked to add an i18n library and make the site available in English and Russian. The previous UI mixed hardcoded English and Russian, so a single resource layer was needed to keep both versions complete and reviewable.
+
+**Alternatives.** URL-prefixed locales (`/en/...`, `/ru/...`) were rejected because meeting links (`/m/:id`) must stay stable and shareable; client-only language detection was rejected because SSR would flash English before hydration; a custom translation layer was rejected in favor of the established i18next pair. Backend and Telegram bot copy remain out of scope (the bot intentionally replies in Russian per its own decision).
+
+**Verification.** Frontend `tsc` typecheck, Vitest (26 files, 224 tests) and production build pass. SSR smoke checks returned `<html lang="ru">` and Russian home/auth/guest-join copy for `Accept-Language: ru`, `<html lang="en">` and English copy for `Accept-Language: en`, and the cookie overrode `Accept-Language`. `lint:fsd` reports only the pre-existing `src/entities/meeting/api/meetings.test.ts` public-API sidestep; no new FSD findings. Spec: `docs/superpowers/specs/2026-12-14-i18n-design.md`.
+
 ## 2026-12-12 — Remove unauthenticated legacy users API
 
 **Decision.** Delete `UsersController` and unregister it from `UsersModule`, removing `GET /api/users/:id` and `POST /api/users`. These were unused Nest scaffold routes with no auth guard and no validation. The GET returned the full user row, including the password hash, email and linked GitHub/Telegram ids. The POST passed arbitrary fields straight to `UsersService.create`, including a raw `password` (not hashed) and unique `github_id` / `telegram_id` / `telegram_user_id`.

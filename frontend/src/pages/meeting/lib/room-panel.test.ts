@@ -3,11 +3,16 @@ import { createElement } from 'react';
 import { useParticipantTracks } from '@livekit/components-react';
 import { type Participant, Track } from 'livekit-client';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { I18nextProvider } from 'react-i18next';
 import { expect, it, vi } from 'vitest';
+
+import { createI18n } from '@shared/i18n';
 
 import { ControlCapsule } from '../ui/ControlCapsule';
 import { ParticipantsPanel } from '../ui/ParticipantsPanel';
 import { type RoomPanel, toggleRoomPanel } from './room-panel';
+
+const i18n = createI18n('en');
 
 vi.mock('@livekit/components-react', () => ({
   useParticipantTracks: vi.fn(() => []),
@@ -42,17 +47,21 @@ it('lists self and remote participants with accessible camera and microphone sta
     },
   ] as Participant[];
   const html = renderToStaticMarkup(
-    createElement(ParticipantsPanel, { participants, onClose: vi.fn() }),
+    createElement(
+      I18nextProvider,
+      { i18n },
+      createElement(ParticipantsPanel, { participants, onClose: vi.fn() }),
+    ),
   );
-  expect(html).toContain('Все участники');
+  expect(html).toContain('All participants');
   expect(html).toContain('Ирина');
-  expect(html).toContain('(вы)');
+  expect(html).toContain('(you)');
   expect(html).toContain('Алексей');
-  expect(html).toContain('aria-label="Закрыть список участников"');
-  expect(html).toContain('aria-label="Микрофон включён"');
-  expect(html).toContain('aria-label="Микрофон выключен"');
-  expect(html).toContain('aria-label="Камера включена"');
-  expect(html).toContain('aria-label="Камера выключена"');
+  expect(html).toContain('aria-label="Close participants list"');
+  expect(html).toContain('aria-label="Microphone on"');
+  expect(html).toContain('aria-label="Microphone off"');
+  expect(html).toContain('aria-label="Camera on"');
+  expect(html).toContain('aria-label="Camera off"');
   for (const { identity } of participants) {
     expect(useParticipantTracks).toHaveBeenCalledWith(
       [Track.Source.Camera, Track.Source.Microphone],
@@ -63,16 +72,20 @@ it('lists self and remote participants with accessible camera and microphone sta
 
 function toolbar(panel: RoomPanel | null) {
   return renderToStaticMarkup(
-    createElement(ControlCapsule, {
-      panel,
-      unread: 3,
-      onLeave: vi.fn(),
-      onTogglePanel: vi.fn(),
-      settingsOpen: false,
-      onOpenSettings: vi.fn(),
-      settingsTriggerRef: { current: null },
-      onSendReaction: vi.fn(),
-    }),
+    createElement(
+      I18nextProvider,
+      { i18n },
+      createElement(ControlCapsule, {
+        panel,
+        unread: 3,
+        onLeave: vi.fn(),
+        onTogglePanel: vi.fn(),
+        settingsOpen: false,
+        onOpenSettings: vi.fn(),
+        settingsTriggerRef: { current: null },
+        onSendReaction: vi.fn(),
+      }),
+    ),
   );
 }
 
@@ -94,15 +107,19 @@ it('shows the participant count only inside the participants panel', () => {
     },
   ] as Participant[];
   const panelHtml = renderToStaticMarkup(
-    createElement(ParticipantsPanel, { participants, onClose: vi.fn() }),
+    createElement(
+      I18nextProvider,
+      { i18n },
+      createElement(ParticipantsPanel, { participants, onClose: vi.fn() }),
+    ),
   );
-  expect(panelHtml).toContain('Все участники (2)');
+  expect(panelHtml).toContain('All participants (2)');
 
   const html = toolbar('participants');
-  expect(html).toContain('aria-label="Участники"');
+  expect(html).toContain('aria-label="Participants"');
   expect(html).toContain('aria-controls="meeting-participants"');
   expect(html).not.toContain('meeting-participant-count');
-  expect(html).not.toContain('Всего участников');
+  expect(html).not.toContain('Total participants');
 });
 
 it('keeps opening panels without an active toolbar highlight', () => {
@@ -114,13 +131,12 @@ it('keeps opening panels without an active toolbar highlight', () => {
 it('marks unread chat with a dot and an accessible status, and clears them when chat is open', () => {
   const html = toolbar(null);
   expect(html).toContain('aria-describedby="meeting-chat-unread"');
-  expect(html).toContain('Есть новые сообщения в чате');
+  expect(html).toContain('New chat messages');
   expect(html).not.toContain('99+');
   expect(html).not.toContain('>3<');
 
   const chatOpen = toolbar('chat');
   expect(chatOpen).not.toContain('aria-describedby="meeting-chat-unread"');
-  expect(chatOpen).not.toContain('Есть новые сообщения в чате');
+  expect(chatOpen).not.toContain('New chat messages');
   expect(chatOpen).not.toContain('bg-rose-400');
 });
-

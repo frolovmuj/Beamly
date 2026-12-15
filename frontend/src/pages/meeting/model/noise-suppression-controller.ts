@@ -5,11 +5,16 @@ export type NoiseSuppressionStatus =
 
 export type NoiseSuppressionProvider = 'krisp' | 'deepfilter';
 
+export type NoiseSuppressionError =
+  | 'enable_failed'
+  | 'disable_failed'
+  | 'unsupported';
+
 export type NoiseSuppressionSnapshot = Readonly<{
   provider: NoiseSuppressionProvider;
   requested: boolean;
   status: NoiseSuppressionStatus;
-  error: string | null;
+  error: NoiseSuppressionError | null;
 }>;
 
 export type KrispModule = Pick<
@@ -34,9 +39,9 @@ type NoiseFilterModule = {
 
 type EventKind = 'restart' | 'ended' | 'processor-update' | 'feature-update';
 
-const ENABLE_ERROR = 'Не удалось включить подавление голосов. Попробуйте ещё раз.';
-const DISABLE_ERROR = 'Не удалось выключить подавление голосов. Попробуйте ещё раз.';
-const UNSUPPORTED_ERROR = 'В этом браузере функция недоступна';
+const ENABLE_ERROR: NoiseSuppressionError = 'enable_failed';
+const DISABLE_ERROR: NoiseSuppressionError = 'disable_failed';
+const UNSUPPORTED_ERROR: NoiseSuppressionError = 'unsupported';
 
 const OFF_SNAPSHOT: NoiseSuppressionSnapshot = Object.freeze({
   provider: 'krisp',
@@ -106,7 +111,7 @@ export function createNoiseSuppressionController(
   const replaceSnapshot = (
     nextRequested: boolean,
     status: NoiseSuppressionStatus,
-    error: string | null,
+    error: NoiseSuppressionError | null,
   ): void => {
     if (
       snapshot.requested === nextRequested &&

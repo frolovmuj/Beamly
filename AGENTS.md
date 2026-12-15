@@ -53,10 +53,11 @@ Server-side recording, persisted chat history, P2P without LiveKit, AI agent par
 
 ## Tech stack
 
-- Frontend: React Router 7, React 19, TanStack Query, Axios, MobX.
+- Frontend: React Router 7, React 19, TanStack Query, Axios, MobX, i18next + react-i18next (UI locales: English and Russian).
 - Backend: NestJS 12, Prisma Next on Postgres, `@nestjs/jwt`, bcrypt, Arctic for GitHub OAuth.
 - Meetings: LiveKit Cloud. The API issues room tokens with `livekit-server-sdk`. `@nestjs/throttler` limits creation and token issuance. `@nestjs/schedule` deletes expired meetings hourly.
 - Prisma `DateTime` values need `temporal-polyfill` on Node 24.
+- UI copy lives in `frontend/src/shared/i18n/locales/{en,ru}.json`. Never hardcode user-facing text, `aria-label`, `title`, placeholder, toast or validation copy. The locale is stored in the `beamly_locale` cookie and resolved on the server in the root loader.
 
 Room rules are in `docs/decisions.md`. Do not reopen them without the user.
 

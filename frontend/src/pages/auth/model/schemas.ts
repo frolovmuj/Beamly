@@ -1,22 +1,22 @@
 import { z } from 'zod';
 
-const email = z.email({ message: 'Введите корректный адрес электронной почты' });
+const email = z.email({ message: 'auth.validation.email' });
 const password = z.string().min(8, {
-  message: 'Пароль должен быть не менее 8 символов',
+  message: 'auth.validation.passwordMin',
 });
 
 export const loginSchema = z.object({
   email,
   password: password.refine((val) => /[^a-zA-Z0-9]/.test(val), {
-    error: 'Пароль должен содержать спецсимвол',
+    error: 'auth.validation.passwordSpecial',
   }),
 });
 
 export const signupSchema = z.object({
-  name: z.string().min(1, { message: 'Введите имя' }),
+  name: z.string().min(1, { message: 'auth.validation.name' }),
   email,
   password: password.max(20, {
-    message: 'Пароль должен быть не длиннее 20 символов',
+    message: 'auth.validation.passwordMax',
   }),
 });
 

@@ -1,0 +1,226 @@
+{
+  "common": {
+    "retry": "Try again",
+    "backHome": "Back to home"
+  },
+  "header": {
+    "logout": "Sign out",
+    "signIn": "Sign in"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ru": "Russian"
+  },
+  "errors": {
+    "title": "Oops!",
+    "errorTitle": "Error",
+    "generic": "An unexpected error occurred.",
+    "notFound": "The requested page could not be found."
+  },
+  "home": {
+    "create": "Create meeting",
+    "creating": "Creating…",
+    "errors": {
+      "tooMany": "Too many meetings. Try again later.",
+      "createFailed": "Could not create the meeting."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome back",
+      "description": "Sign in to start or join a meeting."
+    },
+    "signup": {
+      "title": "Create your account",
+      "description": "Sign up to start or join a meeting."
+    },
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "password": "Password",
+    "passwordPlaceholder": "Your password",
+    "forgotPassword": "Forgot your password?",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "fullName": "Full name",
+    "namePlaceholder": "Your name",
+    "passwordHint": "Must be at least 8 characters long.",
+    "createAccount": "Create account",
+    "continueWith": "Continue with {{provider}}",
+    "errors": {
+      "invalidCredentials": "Incorrect email or password.",
+      "accountExists": "An account with this email already exists.",
+      "tooManyAttempts": "Too many attempts. Try again later.",
+      "signInFailed": "Could not sign in.",
+      "signUpFailed": "Could not create the account.",
+      "network": "No response from the server. Check your connection and try again.",
+      "github": {
+        "invalidState": "GitHub sign-in failed. Try again.",
+        "providerError": "GitHub did not respond. Try again.",
+        "emailNotVerified": "GitHub has no verified email. Verify it and sign in again.",
+        "accountExists": "An account with this email already exists. Sign in with your password."
+      },
+      "telegram": {
+        "invalidState": "Telegram sign-in failed. Try again.",
+        "providerError": "Telegram did not respond. Try again."
+      }
+    },
+    "validation": {
+      "email": "Enter a valid email address.",
+      "passwordMin": "The password must be at least 8 characters long.",
+      "passwordMax": "The password must be at most 20 characters long.",
+      "passwordSpecial": "The password must contain a special character.",
+      "name": "Enter your name."
+    }
+  },
+  "meeting": {
+    "join": {
+      "notFound": {
+        "title": "Meeting not found",
+        "message": "The link is invalid or the meeting has expired."
+      },
+      "full": {
+        "title": "Meeting is full",
+        "message": "All eight seats are taken. You cannot join."
+      },
+      "requested": {
+        "title": "Join request sent",
+        "message": "Wait for a moderator to approve it, then check access again."
+      },
+      "other": {
+        "title": "Could not join",
+        "message": "Try again a little later."
+      },
+      "loadingTitle": "Meeting",
+      "loadingMessage": "Getting access to the meeting…",
+      "checkAccess": "Check access",
+      "checkingAccess": "Checking access…",
+      "nameTitle": "What should we call you?",
+      "nameDescription": "Other participants will see this name.",
+      "namePlaceholder": "Name",
+      "nameInvalid": "Enter a name from 1 to 40 characters.",
+      "join": "Join",
+      "joining": "Connecting…"
+    },
+    "room": {
+      "toolbar": "Meeting controls",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "copyFailed": "Could not copy the link",
+      "microphone": "Microphone",
+      "selectMicrophone": "Select microphone",
+      "camera": "Camera",
+      "selectCamera": "Select camera",
+      "screenShare": "Share screen",
+      "reactions": "Reactions",
+      "participants": "Participants",
+      "chat": "Chat",
+      "unreadMessages": "New chat messages",
+      "settings": "Settings",
+      "leave": "Leave meeting",
+      "settingsTitle": "Settings",
+      "settingsClose": "Close settings",
+      "settingsDescription": "Meeting sound settings",
+      "settingsTabs": "Settings sections",
+      "audioTab": "Audio"
+    },
+    "layout": {
+      "speaker": "Speaker",
+      "grid": "Grid",
+      "label": "Layout: {{layout}}",
+      "choose": "Choose layout",
+      "meeting": "Meeting layout"
+    },
+    "stage": "Meeting stage",
+    "grid": "Participant grid",
+    "participant": {
+      "fallback": "Participant",
+      "you": "(you)",
+      "youShort": "You",
+      "micOn": "Microphone on",
+      "micOff": "Microphone off",
+      "cameraOn": "Camera on",
+      "cameraOff": "Camera off",
+      "pin": "Expand {{name}}'s tile",
+      "unpin": "Collapse {{name}}'s tile",
+      "volume": "{{name}}'s volume",
+      "volumeSlider": "Volume"
+    },
+    "participants": {
+      "title": "All participants ({{total}})",
+      "close": "Close participants list"
+    },
+    "quality": {
+      "excellent": "Connection quality: excellent",
+      "good": "Connection quality: good",
+      "poor": "Connection quality: poor",
+      "unknown": "Connection quality: no data"
+    },
+    "chat": {
+      "title": "Chat",
+      "close": "Close chat",
+      "empty": "No messages yet",
+      "message": "Message",
+      "send": "Send",
+      "attach": "Attach file",
+      "attachHint": "JPG, JPEG, or PDF up to 10 MB",
+      "removeFile": "Remove file",
+      "sending": "Sending…",
+      "checkingFile": "Checking file…",
+      "sendFailed": "Could not send the message",
+      "attachmentUnavailable": "Attachment unavailable",
+      "download": "Download · {{size}}",
+      "units": {
+        "byte": "B",
+        "kilobyte": "KB",
+        "megabyte": "MB"
+      },
+      "errors": {
+        "unavailable": "Attachment unavailable",
+        "empty": "The file is empty",
+        "tooLarge": "The maximum file size is 10 MB",
+        "wrongType": "Choose a JPG, JPEG, or PDF file",
+        "contentMismatch": "The file content does not match its JPG, JPEG, or PDF extension",
+        "unreadable": "Could not read the file"
+      }
+    },
+    "recording": {
+      "start": "Start screen recording",
+      "stop": "Stop screen recording",
+      "pending": "Please wait…",
+      "errors": {
+        "unsupported": "This browser does not support screen recording",
+        "cancelled": "Recording cancelled or screen access denied",
+        "startFailed": "Could not start screen recording",
+        "interrupted": "Screen recording stopped because of an error",
+        "saveFailed": "Could not save the screen recording",
+        "stopFailed": "Could not finish the screen recording cleanly"
+      }
+    },
+    "noise": {
+      "krisp": {
+        "title": "Krisp",
+        "description": "Suppresses background voices and noise.",
+        "brand": "Powered by Krisp"
+      },
+      "deepfilter": {
+        "title": "DeepFilterNet",
+        "description": "Free on-device AI noise suppression.",
+        "brand": "Powered by DeepFilterNet"
+      },
+      "status": {
+        "waiting": "Turns on with the microphone",
+        "loading": "Enabling…",
+        "on": "On",
+        "off": "Off",
+        "unsupported": "Not available in this browser"
+      },
+      "errors": {
+        "enableFailed": "Could not enable noise suppression. Try again.",
+        "disableFailed": "Could not disable noise suppression. Try again."
+      }
+    }
+  }
+}

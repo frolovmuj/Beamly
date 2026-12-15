@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { Download, FileText } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 import {
   formatAttachmentSize,
@@ -14,6 +15,7 @@ export function ChatAttachment({
   file: File;
   onReady: () => void;
 }) {
+  const { t, i18n } = useTranslation();
   const [preview, setPreview] = useState<{ file: File; url: string } | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -41,8 +43,17 @@ export function ChatAttachment({
   }, [file, onReady]);
 
   if (failed)
-    return <p className="mt-2 text-xs text-white/70">Вложение недоступно</p>;
-  if (!preview) return <p className="mt-2 text-xs text-white/70">Проверка файла…</p>;
+    return (
+      <p className="mt-2 text-xs text-white/70">
+        {t('meeting.chat.attachmentUnavailable')}
+      </p>
+    );
+  if (!preview)
+    return (
+      <p className="mt-2 text-xs text-white/70">
+        {t('meeting.chat.checkingFile')}
+      </p>
+    );
 
   return (
     <div className="mt-2 flex min-w-0 flex-col gap-2">
@@ -63,7 +74,11 @@ export function ChatAttachment({
         className="flex items-center gap-2 rounded text-xs underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-white"
       >
         <Download aria-hidden="true" className="size-3 shrink-0" />
-        Скачать · {formatAttachmentSize(preview.file.size)}
+        {t('meeting.chat.download', {
+          size: formatAttachmentSize(preview.file.size, i18n.language, (unit) =>
+            t(`meeting.chat.units.${unit}`),
+          ),
+        })}
       </a>
     </div>
   );

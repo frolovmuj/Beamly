@@ -1,5 +1,13 @@
 export type RecordingState = 'idle' | 'pending' | 'recording';
 
+export type RecordingError =
+  | 'unsupported'
+  | 'cancelled'
+  | 'start_failed'
+  | 'interrupted'
+  | 'save_failed'
+  | 'stop_failed';
+
 function download(chunks: Blob[], mimeType: string) {
   const type = chunks[0]?.type || mimeType;
   const extension = type.split(';')[0].split('/')[1];
@@ -23,7 +31,7 @@ function download(chunks: Blob[], mimeType: string) {
 
 export function createScreenRecording(
   onState: (state: RecordingState) => void,
-  onError: (message: string) => void,
+  onError: (error: RecordingError) => void,
 ) {
   let state: RecordingState = 'idle';
   let disposed = false;
@@ -40,7 +48,7 @@ export function createScreenRecording(
     try {
       if (recorder.state !== 'inactive') recorder.stop();
     } catch {
-      onError('Не удалось штатно завершить запись экрана');
+      onError('stop_failed');
     } finally {
       // Ending all tracks also triggers the final dataavailable and stop events.
       recorder?.stream.getTracks().forEach((track) => track.stop());
@@ -53,7 +61,7 @@ export function createScreenRecording(
       !globalThis.navigator?.mediaDevices?.getDisplayMedia ||
       typeof MediaRecorder === 'undefined'
     ) {
-      onError('Браузер не поддерживает запись экрана');
+      onError('unsupported');
       return;
     }
 
@@ -83,7 +91,7 @@ export function createScreenRecording(
       };
       current.onerror = () => {
         failed = true;
-        onError('Запись экрана прервана из-за ошибки');
+        onError('interrupted');
         stop();
       };
       current.onstop = () => {
@@ -98,7 +106,7 @@ export function createScreenRecording(
         try {
           download(chunks, current.mimeType);
         } catch {
-          onError('Не удалось сохранить запись экрана');
+          onError('save_failed');
         }
       };
       current.start(1000);
@@ -112,11 +120,7 @@ export function createScreenRecording(
       const cancelled =
         error instanceof DOMException &&
         (error.name === 'NotAllowedError' || error.name === 'AbortError');
-      onError(
-        cancelled
-          ? 'Запись отменена или доступ к экрану запрещён'
-          : 'Не удалось начать запись экрана',
-      );
+      onError(cancelled ? 'cancelled' : 'start_failed');
     }
   }
 

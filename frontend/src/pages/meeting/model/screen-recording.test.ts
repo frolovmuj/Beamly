@@ -136,7 +136,7 @@ describe('screen recording', () => {
     const f = setup();
     f.getDisplayMedia.mockRejectedValueOnce(new DOMException('', 'NotAllowedError'));
     await f.recording.start();
-    expect(f.error).toHaveBeenCalledWith(expect.stringContaining('отменена'));
+    expect(f.error).toHaveBeenCalledWith('cancelled');
     expect(f.state).toHaveBeenLastCalledWith('idle');
     await f.recording.start();
     expect(f.state).toHaveBeenLastCalledWith('recording');
@@ -146,7 +146,7 @@ describe('screen recording', () => {
     const f = setup();
     vi.stubGlobal('MediaRecorder', undefined);
     await f.recording.start();
-    expect(f.error).toHaveBeenCalledWith(expect.stringContaining('не поддерживает'));
+    expect(f.error).toHaveBeenCalledWith('unsupported');
     expect(f.getDisplayMedia).not.toHaveBeenCalled();
   });
 

@@ -71,7 +71,7 @@ api.interceptors.response.use(
   (response) => response,
   async (error: unknown) => {
     if (!isAxiosError(error) || !error.config) {
-      return Promise.reject(new ApiError('Нет ответа от сервера', 0));
+      return Promise.reject(new ApiError('No response from the server', 0));
     }
 
     const config = error.config as RetryConfig;
@@ -109,7 +109,7 @@ function shouldRefresh(config: RetryConfig, status: number | undefined) {
 
 function toApiError(error: AxiosError) {
   return new ApiError(
-    messageFrom(error.response?.data, 'Запрос не выполнен'),
+    messageFrom(error.response?.data, 'Request failed'),
     error.response?.status ?? 0,
   );
 }

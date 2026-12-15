@@ -1,5 +1,6 @@
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-react';
 import type { Participant } from 'livekit-client';
+import { useTranslation } from 'react-i18next';
 
 import type { MainTile } from '../lib/select-main-speaker';
 
@@ -25,13 +26,14 @@ export function RoomStage({
   onTogglePin?: () => void;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const mainParticipant = main
     ? participants.find((participant) => participant.identity === main.identity)
     : undefined;
 
   return (
     <section
-      aria-label="Сцена встречи"
+      aria-label={t('meeting.stage')}
       className={`relative min-h-0 flex-1 overflow-hidden rounded-3xl border border-white/[0.08] bg-[#101010] ${className}`}
     >
       <div

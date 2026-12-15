@@ -4,29 +4,36 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Switch } from '@base-ui/react/switch';
 import { Tabs } from '@base-ui/react/tabs';
 import { AudioLines, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 import type {
+  NoiseSuppressionError,
   NoiseSuppressionProvider,
   NoiseSuppressionSnapshot,
 } from '../model/noise-suppression-controller';
 
-const ENABLE_ERROR = 'Не удалось включить подавление голосов. Попробуйте ещё раз.';
-const UNSUPPORTED_ERROR = 'В этом браузере функция недоступна';
+const noiseErrorKeys: Record<NoiseSuppressionError, string> = {
+  enable_failed: 'meeting.noise.errors.enableFailed',
+  disable_failed: 'meeting.noise.errors.disableFailed',
+  unsupported: 'meeting.noise.status.unsupported',
+};
 
-function statusText(snapshot: NoiseSuppressionSnapshot): string {
+function statusKey(snapshot: NoiseSuppressionSnapshot): string {
   switch (snapshot.status) {
     case 'waiting':
-      return 'Включится вместе с микрофоном';
+      return 'meeting.noise.status.waiting';
     case 'loading':
-      return 'Включение…';
+      return 'meeting.noise.status.loading';
     case 'on':
-      return 'Включено';
+      return 'meeting.noise.status.on';
     case 'unsupported':
-      return UNSUPPORTED_ERROR;
+      return 'meeting.noise.status.unsupported';
     case 'error':
-      return snapshot.error ?? ENABLE_ERROR;
+      return snapshot.error
+        ? noiseErrorKeys[snapshot.error]
+        : 'meeting.noise.errors.enableFailed';
     case 'off':
-      return 'Выключено';
+      return 'meeting.noise.status.off';
   }
 }
 
@@ -45,6 +52,8 @@ export function AudioSettingsDialog({
   snapshot,
   onEnabledChange,
 }: AudioSettingsDialogProps) {
+  const { t } = useTranslation();
+
   const renderFilter = (
     provider: NoiseSuppressionProvider,
     title: string,
@@ -77,7 +86,7 @@ export function AudioSettingsDialog({
             <Switch.Thumb className="meeting-settings-switch-thumb" />
           </Switch.Root>
           <span id={statusId} className="meeting-settings-status" role="status" aria-live="polite" data-on={rowSnapshot.status === 'on'}>
-            {statusText(rowSnapshot)}
+            {t(statusKey(rowSnapshot))}
           </span>
         </div>
       </div>
@@ -100,12 +109,12 @@ export function AudioSettingsDialog({
               id="meeting-settings-title"
               className="meeting-settings-title"
             >
-              Настройки
+              {t('meeting.room.settingsTitle')}
             </Dialog.Title>
             <Dialog.Close
               type="button"
               className="meeting-settings-close"
-              aria-label="Закрыть настройки"
+              aria-label={t('meeting.room.settingsClose')}
             >
               <X className="size-[19px]" strokeWidth={1.5} aria-hidden />
             </Dialog.Close>
@@ -114,23 +123,35 @@ export function AudioSettingsDialog({
             id="meeting-settings-dialog-description"
             className="sr-only"
           >
-            Настройки звука встречи
+            {t('meeting.room.settingsDescription')}
           </Dialog.Description>
           <Tabs.Root defaultValue="audio">
             <Tabs.List
               className="meeting-settings-tab-list"
-              aria-label="Раздел настроек"
+              aria-label={t('meeting.room.settingsTabs')}
             >
               <Tabs.Tab value="audio" className="meeting-settings-tab">
                 <AudioLines className="size-4" strokeWidth={1.5} aria-hidden />
-                Аудио
+                {t('meeting.room.audioTab')}
               </Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="audio" className="meeting-settings-body">
-              {renderFilter('krisp', 'Krisp', 'Подавление фоновых голосов и шума.')}
-              <div className="meeting-settings-brand">На базе Krisp</div>
-              {renderFilter('deepfilter', 'DeepFilterNet', 'Бесплатное ИИ-шумоподавление на вашем устройстве.')}
-              <div className="meeting-settings-brand">На базе DeepFilterNet</div>
+              {renderFilter(
+                'krisp',
+                t('meeting.noise.krisp.title'),
+                t('meeting.noise.krisp.description'),
+              )}
+              <div className="meeting-settings-brand">
+                {t('meeting.noise.krisp.brand')}
+              </div>
+              {renderFilter(
+                'deepfilter',
+                t('meeting.noise.deepfilter.title'),
+                t('meeting.noise.deepfilter.description'),
+              )}
+              <div className="meeting-settings-brand">
+                {t('meeting.noise.deepfilter.brand')}
+              </div>
             </Tabs.Panel>
           </Tabs.Root>
         </Dialog.Popup>

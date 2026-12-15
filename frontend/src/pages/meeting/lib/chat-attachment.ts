@@ -1,12 +1,19 @@
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
+export type ChatAttachmentError =
+  | 'unavailable'
+  | 'empty'
+  | 'too_large'
+  | 'wrong_type'
+  | 'content_mismatch'
+  | 'unreadable';
+
 export async function validateChatAttachment(
   file: unknown,
-): Promise<{ file: File } | { error: string }> {
-  if (!(file instanceof File)) return { error: 'Вложение недоступно' };
-  if (file.size === 0) return { error: 'Файл пуст' };
-  if (file.size > MAX_ATTACHMENT_BYTES)
-    return { error: 'Максимальный размер файла — 10 МБ' };
+): Promise<{ file: File } | { error: ChatAttachmentError }> {
+  if (!(file instanceof File)) return { error: 'unavailable' };
+  if (file.size === 0) return { error: 'empty' };
+  if (file.size > MAX_ATTACHMENT_BYTES) return { error: 'too_large' };
 
   const extension = /\.([^.]+)$/.exec(file.name)?.[1].toLowerCase();
   const mime =
@@ -17,7 +24,7 @@ export async function validateChatAttachment(
         : null;
 
   if (!mime || (file.type && file.type !== mime)) {
-    return { error: 'Выберите файл JPG, JPEG или PDF' };
+    return { error: 'wrong_type' };
   }
 
   try {
@@ -27,10 +34,7 @@ export async function validateChatAttachment(
         ? header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff
         : new TextDecoder().decode(header) === '%PDF-';
 
-    if (!valid)
-      return {
-        error: 'Содержимое файла не соответствует формату JPG, JPEG или PDF',
-      };
+    if (!valid) return { error: 'content_mismatch' };
 
     return {
       file: file.type
@@ -41,12 +45,23 @@ export async function validateChatAttachment(
           }),
     };
   } catch {
-    return { error: 'Не удалось прочитать файл' };
+    return { error: 'unreadable' };
   }
 }
 
-export function formatAttachmentSize(bytes: number): string {
-  const unit = bytes >= 1024 * 1024 ? 1024 * 1024 : bytes >= 1024 ? 1024 : 1;
-  const label = unit === 1 ? 'Б' : unit === 1024 ? 'КБ' : 'МБ';
-  return `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }).format(bytes / unit)} ${label}`;
+export type AttachmentSizeUnit = 'byte' | 'kilobyte' | 'megabyte';
+
+export function formatAttachmentSize(
+  bytes: number,
+  locale: string,
+  translateUnit: (unit: AttachmentSizeUnit) => string,
+): string {
+  const unit: AttachmentSizeUnit =
+    bytes < 1024 ? 'byte' : bytes < 1024 * 1024 ? 'kilobyte' : 'megabyte';
+  const divisor =
+    unit === 'byte' ? 1 : unit === 'kilobyte' ? 1024 : 1024 * 1024;
+  const formatted = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 1,
+  }).format(bytes / divisor);
+  return `${formatted} ${translateUnit(unit)}`;
 }

@@ -5,6 +5,7 @@ import { Slider } from '@base-ui/react/slider';
 import { type Participant } from 'livekit-client';
 import { Volume2, VolumeX } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
+import { useTranslation } from 'react-i18next';
 
 import { participantVolumeStore } from '../model/participant-volume-store';
 
@@ -18,11 +19,12 @@ export const TileVolumeControl = observer(function TileVolumeControl({
   participant: Participant;
   variant: 'stage' | 'card';
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const identity = participant.identity;
   const name = participant.name || identity;
   const value = Math.round(participantVolumeStore.volume(identity) * 100);
-  const label = `Громкость участника: ${name}`;
+  const label = t('meeting.participant.volume', { name });
 
   if (participant.isLocal) {
     return null;
@@ -61,7 +63,7 @@ export const TileVolumeControl = observer(function TileVolumeControl({
                   <Slider.Track className="h-1 w-full rounded-full bg-white/15">
                     <Slider.Indicator className="rounded-full bg-white/80" />
                     <Slider.Thumb
-                      aria-label="Громкость"
+                      aria-label={t('meeting.participant.volumeSlider')}
                       className="size-3.5 rounded-full border border-white/20 bg-white select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     />
                   </Slider.Track>

@@ -7,9 +7,9 @@ import {
   createNoiseSuppressionController,
 } from './noise-suppression-controller';
 
-const ENABLE_ERROR = 'Не удалось включить подавление голосов. Попробуйте ещё раз.';
-const DISABLE_ERROR = 'Не удалось выключить подавление голосов. Попробуйте ещё раз.';
-const UNSUPPORTED_ERROR = 'В этом браузере функция недоступна';
+const ENABLE_ERROR = 'enable_failed';
+const DISABLE_ERROR = 'disable_failed';
+const UNSUPPORTED_ERROR = 'unsupported';
 
 type Deferred<T> = {
   promise: Promise<T>;

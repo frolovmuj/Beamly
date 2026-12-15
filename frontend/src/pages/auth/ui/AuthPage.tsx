@@ -2,19 +2,44 @@ import { type FC, useEffect, useRef, useState } from 'react';
 
 import { useSearchParams } from 'react-router';
 
-import { githubErrorMessage, telegramErrorMessage } from '@entities/session';
+import { useTranslation } from 'react-i18next';
+
+import { LanguageSwitcher } from '@shared/i18n';
 
 import { LoginForm } from './LoginForm';
 import { SignupForm } from './SignupForm';
 import { AuthArtwork } from './AuthArtwork';
 import './auth-page.css';
 
+function oauthErrorKey(code: string | null): string | null {
+  if (!code) {
+    return null;
+  }
+
+  switch (code) {
+    case 'invalid_state':
+      return 'auth.errors.github.invalidState';
+    case 'github_error':
+      return 'auth.errors.github.providerError';
+    case 'email_not_verified':
+      return 'auth.errors.github.emailNotVerified';
+    case 'account_exists':
+      return 'auth.errors.github.accountExists';
+    case 'telegram_invalid_state':
+      return 'auth.errors.telegram.invalidState';
+    case 'telegram_error':
+      return 'auth.errors.telegram.providerError';
+    default:
+      return code.startsWith('telegram_')
+        ? 'auth.errors.telegram.providerError'
+        : 'auth.errors.github.providerError';
+  }
+}
+
 export const AuthPage: FC = () => {
   const [params] = useSearchParams();
-  const errorCode = params.get('error');
-  const errorMessage = errorCode?.startsWith('telegram_')
-    ? telegramErrorMessage(errorCode)
-    : githubErrorMessage(errorCode);
+  const { t } = useTranslation();
+  const errorKey = oauthErrorKey(params.get('error'));
   const [isLogin, setIsLogin] = useState(true);
   const formHostRef = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
@@ -32,9 +57,10 @@ export const AuthPage: FC = () => {
 
   return (
     <main className={`auth-page${isLogin ? ' auth-page--login' : ' auth-page--signup'}`}>
-      {errorMessage ? (
+      <LanguageSwitcher className="fixed right-4 top-4 z-50" />
+      {errorKey ? (
         <p className="auth-page__error" role="alert">
-          {errorMessage}
+          {t(errorKey)}
         </p>
       ) : null}
       <AuthArtwork />

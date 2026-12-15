@@ -5,9 +5,11 @@ import {
   Scripts,
   ScrollRestoration,
   isRouteErrorResponse,
+  useLoaderData,
 } from 'react-router';
 
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { Toaster } from 'sonner';
 
 import { Header } from '@app/layouts/Header';
@@ -15,17 +17,52 @@ import { Header } from '@app/layouts/Header';
 import { AuthLoader } from '@entities/session';
 
 import { queryClient } from '@shared/api';
+import {
+  DEFAULT_LOCALE,
+  LocaleProvider,
+  localeFromRequest,
+  useLocale,
+} from '@shared/i18n';
 
 import type { Route } from './+types/root';
 import './app.css';
 
+export const meta: Route.MetaFunction = () => [{ title: 'Beamly' }];
+
+export function loader({ request }: Route.LoaderArgs) {
+  return { locale: localeFromRequest(request.headers) };
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const data = useLoaderData<typeof loader>();
+
   return (
-    <html lang="en" className="dark">
+    <LocaleProvider initialLocale={data?.locale ?? DEFAULT_LOCALE}>
+      <DocumentShell>{children}</DocumentShell>
+    </LocaleProvider>
+  );
+}
+
+function DocumentShell({ children }: { children: React.ReactNode }) {
+  const { locale } = useLocale();
+
+  return (
+    <html lang={locale} className="dark">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Beamly</title>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link
+          rel="icon"
+          type="image/png"
+          sizes="32x32"
+          href="/favicon-32x32.png"
+        />
+        <link
+          rel="apple-touch-icon"
+          sizes="180x180"
+          href="/apple-touch-icon.png"
+        />
         <Meta />
         <Links />
       </head>
@@ -50,15 +87,16 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = 'Oops!';
-  let details = 'An unexpected error occurred.';
+  const { t } = useTranslation();
+  let message = t('errors.title');
+  let details = t('errors.generic');
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? '404' : 'Error';
+    message = error.status === 404 ? '404' : t('errors.errorTitle');
     details =
       error.status === 404
-        ? 'The requested page could not be found.'
+        ? t('errors.notFound')
         : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;

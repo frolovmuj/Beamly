@@ -10,9 +10,11 @@ import {
 import { useChat, useLocalParticipant } from '@livekit/components-react';
 import { cn } from 'cn';
 import { Paperclip, Send, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import {
+  type ChatAttachmentError,
   formatAttachmentSize,
   validateChatAttachment,
 } from '../lib/chat-attachment';
@@ -24,6 +26,15 @@ import { ChatAttachment } from './ChatAttachment';
 const OPEN_CLASSES =
   'flex flex-col rounded-3xl border border-white/[0.08] bg-white/[0.025] p-5 min-h-0 w-[min(344px,calc(100vw-32px))] max-xl:fixed max-xl:inset-y-4 max-xl:right-4 max-xl:z-40 max-xl:bg-[#171717] max-xl:shadow-2xl xl:static xl:w-[344px] xl:shrink-0';
 
+const attachmentErrorKeys: Record<ChatAttachmentError, string> = {
+  unavailable: 'meeting.chat.errors.unavailable',
+  empty: 'meeting.chat.errors.empty',
+  too_large: 'meeting.chat.errors.tooLarge',
+  wrong_type: 'meeting.chat.errors.wrongType',
+  content_mismatch: 'meeting.chat.errors.contentMismatch',
+  unreadable: 'meeting.chat.errors.unreadable',
+};
+
 export function ChatPanel({
   open,
   onClose,
@@ -33,6 +44,7 @@ export function ChatPanel({
   onClose: () => void;
   onUnreadChange: (count: number) => void;
 }) {
+  const { t, i18n } = useTranslation();
   const { chatMessages, isSending, send } = useChat();
   const { localParticipant } = useLocalParticipant();
   const [countUnread] = useState(createChatUnread);
@@ -65,7 +77,7 @@ export function ChatPanel({
     const result = await validateChatAttachment(file);
     if (version !== selectionVersion.current) return;
     setValidating(false);
-    if ('error' in result) toast(result.error);
+    if ('error' in result) toast(t(attachmentErrorKeys[result.error]));
     else setAttachment(result.file);
   }
 
@@ -101,7 +113,7 @@ export function ChatPanel({
       setDraft((current) => (current === draft ? '' : current));
       setAttachment(null);
     } catch {
-      toast('Не удалось отправить сообщение');
+      toast(t('meeting.chat.sendFailed'));
     } finally {
       sendInFlight.current = false;
       setSending(false);
@@ -111,8 +123,8 @@ export function ChatPanel({
   return (
     <RoomPanelFrame
       id="meeting-chat"
-      title="Чат"
-      closeLabel="Закрыть чат"
+      title={t('meeting.chat.title')}
+      closeLabel={t('meeting.chat.close')}
       open={open}
       onClose={onClose}
     >
@@ -123,7 +135,7 @@ export function ChatPanel({
         className="my-3 min-h-0 flex-1 overflow-y-auto"
       >
         {chatMessages.length === 0 ? (
-          <p className="mt-3.5 text-sm text-white/60">Пока нет сообщений</p>
+          <p className="mt-3.5 text-sm text-white/60">{t('meeting.chat.empty')}</p>
         ) : (
           <ul className="flex flex-col gap-2.5">
             {chatMessages.map(
@@ -143,7 +155,9 @@ export function ChatPanel({
                   >
                     {isLocal ? null : (
                       <p className="mb-0.5 text-xs font-medium wrap-anywhere text-white/60">
-                        {from.name || from.identity || 'Участник'}
+                        {from.name ||
+                          from.identity ||
+                          t('meeting.participant.fallback')}
                       </p>
                     )}
                     {typeof text === 'string' && text.trim() ? (
@@ -151,7 +165,7 @@ export function ChatPanel({
                     ) : null}
                     {attachedFiles && !Array.isArray(attachedFiles) ? (
                       <p className="mt-2 text-xs text-white/70">
-                        Вложение недоступно
+                        {t('meeting.chat.attachmentUnavailable')}
                       </p>
                     ) : null}
                     {Array.isArray(attachedFiles)
@@ -186,11 +200,15 @@ export function ChatPanel({
             <p className="truncate" title={attachment.name}>
               {attachment.name}
             </p>
-            <p className="text-white/65">{formatAttachmentSize(attachment.size)}</p>
+            <p className="text-white/65">
+              {formatAttachmentSize(attachment.size, i18n.language, (unit) =>
+                t(`meeting.chat.units.${unit}`),
+              )}
+            </p>
           </div>
           <button
             type="button"
-            aria-label="Убрать файл"
+            aria-label={t('meeting.chat.removeFile')}
             disabled={busy}
             onClick={() => {
               selectionVersion.current += 1;
@@ -203,7 +221,11 @@ export function ChatPanel({
         </div>
       ) : null}
       <p role="status" className="text-xs text-white/60">
-        {busy ? 'Отправка…' : validating ? 'Проверка файла…' : ''}
+        {busy
+          ? t('meeting.chat.sending')
+          : validating
+            ? t('meeting.chat.checkingFile')
+            : ''}
       </p>
       <form className="mt-auto flex shrink-0 items-center gap-2" onSubmit={submit}>
         <input
@@ -222,8 +244,8 @@ export function ChatPanel({
         />
         <button
           type="button"
-          aria-label="Прикрепить файл"
-          title="JPG, JPEG или PDF, до 10 МБ"
+          aria-label={t('meeting.chat.attach')}
+          title={t('meeting.chat.attachHint')}
           disabled={busy}
           onClick={() => picker.current?.click()}
           className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 disabled:opacity-50"
@@ -232,8 +254,8 @@ export function ChatPanel({
         </button>
         <input
           type="text"
-          aria-label="Сообщение"
-          placeholder="Сообщение"
+          aria-label={t('meeting.chat.message')}
+          placeholder={t('meeting.chat.message')}
           value={draft}
           disabled={busy}
           onChange={(event) => setDraft(event.target.value)}
@@ -241,7 +263,7 @@ export function ChatPanel({
         />
         <button
           type="submit"
-          aria-label="Отправить"
+          aria-label={t('meeting.chat.send')}
           disabled={busy || validating || (message === null && !attachment)}
           className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white/8 text-white/60 hover:bg-white/15 disabled:opacity-50"
         >

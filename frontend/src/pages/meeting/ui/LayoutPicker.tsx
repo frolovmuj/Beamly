@@ -1,11 +1,12 @@
 import { Menu } from '@base-ui/react/menu';
 import { Check, ChevronDown, LayoutGrid, PanelRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 import type { RoomLayout } from '../model/room-layout';
 
 const layouts = {
-  speaker: { label: 'Спикер', icon: PanelRight },
-  grid: { label: 'Сетка', icon: LayoutGrid },
+  speaker: { labelKey: 'meeting.layout.speaker', icon: PanelRight },
+  grid: { labelKey: 'meeting.layout.grid', icon: LayoutGrid },
 };
 
 const itemClass =
@@ -18,13 +19,15 @@ export function LayoutPicker({
   layout: RoomLayout;
   onLayout: (layout: RoomLayout) => void;
 }) {
-  const { label, icon: Icon } = layouts[layout];
+  const { t } = useTranslation();
+  const { labelKey, icon: Icon } = layouts[layout];
+  const label = t(labelKey);
 
   return (
     <Menu.Root>
       <Menu.Trigger
-        aria-label={`Раскладка: ${label}`}
-        title="Выбрать раскладку"
+        aria-label={t('meeting.layout.label', { layout: label })}
+        title={t('meeting.layout.choose')}
         className="inline-flex h-9 items-center justify-center gap-2 justify-self-end rounded-full border border-white/10 bg-[#141414] px-2.5 text-sm text-white/90 hover:bg-white/10 sm:px-3"
       >
         <Icon aria-hidden className="size-4" />
@@ -34,12 +37,12 @@ export function LayoutPicker({
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={8} className="z-50">
           <Menu.Popup
-            aria-label="Раскладка встречи"
+            aria-label={t('meeting.layout.meeting')}
             className="max-h-[min(70dvh,var(--available-height))] w-60 max-w-[90vw] overflow-y-auto rounded-2xl border border-white/10 bg-[#141414] p-1.5 text-sm text-white/80 shadow-xl outline-none"
           >
             <Menu.RadioGroup value={layout}>
               {(['speaker', 'grid'] as const).map((mode) => {
-                const { label, icon: ModeIcon } = layouts[mode];
+                const { labelKey, icon: ModeIcon } = layouts[mode];
                 return (
                   <Menu.RadioItem
                     key={mode}
@@ -49,7 +52,7 @@ export function LayoutPicker({
                     onClick={() => onLayout(mode)}
                   >
                     <ModeIcon aria-hidden className="size-4" />
-                    {label}
+                    {t(labelKey)}
                     <Menu.RadioItemIndicator className="ml-auto">
                       <Check aria-hidden className="size-4" />
                     </Menu.RadioItemIndicator>

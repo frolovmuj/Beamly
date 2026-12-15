@@ -1,4 +1,5 @@
 import { cn } from 'cn';
+import { useTranslation } from 'react-i18next';
 
 import { githubAuthorizeUrl, telegramAuthorizeUrl } from '@entities/session';
 
@@ -18,6 +19,8 @@ const providers = [
 ];
 
 export function ProviderLinks() {
+  const { t } = useTranslation();
+
   return providers.map(({ name, authorizeUrl, path }) => (
     <a
       key={name}
@@ -27,7 +30,7 @@ export function ProviderLinks() {
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
         <path d={path} fill="currentColor" />
       </svg>
-      Continue with {name}
+      {t('auth.continueWith', { provider: name })}
     </a>
   ));
 }

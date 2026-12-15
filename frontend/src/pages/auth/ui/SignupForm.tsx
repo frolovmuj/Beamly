@@ -5,15 +5,16 @@ import { useNavigate } from 'react-router';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { cn } from 'cn';
 import { type SubmitHandler, useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { useRegisterMutation } from '@entities/session';
 
-import { ApiError } from '@shared/api';
 import { Button } from '@shared/ui/Button';
 import { Card, CardContent } from '@shared/ui/Card';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@shared/ui/Field';
 import { Input } from '@shared/ui/Input';
 
+import { authErrorKey } from '../model/auth-error';
 import { type SignupValues, signupSchema } from '../model/schemas';
 import { AuthFormHeader, EmailField } from './AuthFields';
 import { ProviderLinks } from './ProviderLinks';
@@ -28,8 +29,9 @@ export function SignupForm({
   ...props
 }: React.ComponentProps<typeof Card> & SignupFormProps) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const registerMutation = useRegisterMutation();
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formErrorKey, setFormErrorKey] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -40,15 +42,13 @@ export function SignupForm({
   });
 
   const onSubmit: SubmitHandler<SignupValues> = async (data) => {
-    setFormError(null);
+    setFormErrorKey(null);
 
     try {
       await registerMutation.mutateAsync(data);
       navigate('/');
     } catch (error) {
-      setFormError(
-        error instanceof ApiError ? error.message : 'Не удалось создать аккаунт',
-      );
+      setFormErrorKey(authErrorKey(error, 'signup'));
     }
   };
 
@@ -59,15 +59,15 @@ export function SignupForm({
         <form onSubmit={handleSubmit(onSubmit)}>
           <FieldGroup>
             <Field className="auth-form__field">
-              <FieldLabel htmlFor="name">Full Name</FieldLabel>
+              <FieldLabel htmlFor="name">{t('auth.fullName')}</FieldLabel>
               <Input
                 id="name"
                 type="text"
-                placeholder="Your name"
+                placeholder={t('auth.namePlaceholder')}
                 {...register('name')}
               />
-              {errors.name ? (
-                <p className="text-sm text-red-300">{errors.name.message}</p>
+              {errors.name?.message ? (
+                <p className="text-sm text-red-300">{t(errors.name.message)}</p>
               ) : null}
             </Field>
             <EmailField
@@ -75,26 +75,26 @@ export function SignupForm({
               error={errors.email?.message}
             />
             <Field className="auth-form__field">
-              <FieldLabel htmlFor="password">Password</FieldLabel>
+              <FieldLabel htmlFor="password">{t('auth.password')}</FieldLabel>
               <Input id="password" type="password" {...register('password')} />
-              {errors.password ? (
-                <p className="text-sm text-red-300">{errors.password.message}</p>
+              {errors.password?.message ? (
+                <p className="text-sm text-red-300">{t(errors.password.message)}</p>
               ) : (
-                <FieldDescription>
-                  Must be at least 8 characters long.
-                </FieldDescription>
+                <FieldDescription>{t('auth.passwordHint')}</FieldDescription>
               )}
             </Field>
-            {formError ? <p className="text-sm text-red-300">{formError}</p> : null}
+            {formErrorKey ? (
+              <p className="text-sm text-red-300">{t(formErrorKey)}</p>
+            ) : null}
             <Field className="auth-form__actions">
               <Button type="submit" disabled={isSubmitting}>
-                Create account
+                {t('auth.createAccount')}
               </Button>
               <ProviderLinks />
               <FieldDescription className="auth-form__switch">
-                Уже есть аккаунт?{' '}
+                {t('auth.hasAccount')}{' '}
                 <button type="button" onClick={() => setIsLogin(true)}>
-                  Войти
+                  {t('auth.signIn')}
                 </button>
               </FieldDescription>
             </Field>

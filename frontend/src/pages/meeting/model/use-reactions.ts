@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRoomContext } from '@livekit/components-react';
 import { RoomEvent } from 'livekit-client';
 import type { RemoteParticipant } from 'livekit-client';
+import { useTranslation } from 'react-i18next';
 
 import {
   REACTIONS_TOPIC,
@@ -25,6 +26,7 @@ export function useReactions(): {
   sendReaction: (emoji: string) => void;
 } {
   const room = useRoomContext();
+  const { t } = useTranslation();
   const [reactions, setReactions] = useState<ReactionEntry[]>([]);
   const lastSentAt = useRef(0);
   const removalTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -58,14 +60,19 @@ export function useReactions(): {
     ): void => {
       const emoji = decodeReaction(payload);
       if (!emoji || !participant) return;
-      appendReaction(emoji, participant.name || participant.identity || 'Участник');
+      appendReaction(
+        emoji,
+        participant.name ||
+          participant.identity ||
+          t('meeting.participant.fallback'),
+      );
     };
 
     room.on(RoomEvent.DataReceived, onRoomDataReceived);
     return () => {
       room.off(RoomEvent.DataReceived, onRoomDataReceived);
     };
-  }, [room, appendReaction]);
+  }, [room, appendReaction, t]);
 
   const sendReaction = useCallback(
     (emoji: string) => {
@@ -84,9 +91,12 @@ export function useReactions(): {
         .catch(() => undefined);
 
       // publishData does not echo back to the sender, so show it immediately.
-      appendReaction(emoji, localParticipant.name || 'Вы');
+      appendReaction(
+        emoji,
+        localParticipant.name || t('meeting.participant.youShort'),
+      );
     },
-    [room, appendReaction],
+    [room, appendReaction, t],
   );
 
   return { reactions, sendReaction };

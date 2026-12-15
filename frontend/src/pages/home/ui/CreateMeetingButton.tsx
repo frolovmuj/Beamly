@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 
 import { useMutation } from '@tanstack/react-query';
 import { observer } from 'mobx-react-lite';
+import { useTranslation } from 'react-i18next';
 
 import { createMeeting } from '@entities/meeting';
 import { authStore } from '@entities/session';
@@ -12,7 +13,8 @@ import { ApiError } from '@shared/api';
 
 export const CreateMeetingButton = observer(() => {
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
+  const [errorKey, setErrorKey] = useState<string | null>(null);
   const createMutation = useMutation({ mutationFn: createMeeting });
   const waitingForSession = authStore.status === 'loading';
 
@@ -22,7 +24,7 @@ export const CreateMeetingButton = observer(() => {
       return;
     }
 
-    setError(null);
+    setErrorKey(null);
 
     try {
       const meeting = await createMutation.mutateAsync();
@@ -33,10 +35,10 @@ export const CreateMeetingButton = observer(() => {
         return;
       }
 
-      setError(
+      setErrorKey(
         caught instanceof ApiError && caught.status === 429
-          ? 'Слишком много встреч. Попробуйте позже.'
-          : 'Не удалось создать встречу',
+          ? 'home.errors.tooMany'
+          : 'home.errors.createFailed',
       );
     }
   };
@@ -52,7 +54,7 @@ export const CreateMeetingButton = observer(() => {
         }}
       >
         <span>
-          {createMutation.isPending ? 'Создаём…' : 'Создать встречу'}
+          {createMutation.isPending ? t('home.creating') : t('home.create')}
         </span>
         <svg
           aria-hidden="true"
@@ -68,7 +70,7 @@ export const CreateMeetingButton = observer(() => {
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
       </button>
-      {error ? <p className="text-sm text-red-300">{error}</p> : null}
+      {errorKey ? <p className="text-sm text-red-300">{t(errorKey)}</p> : null}
     </div>
   );
 });

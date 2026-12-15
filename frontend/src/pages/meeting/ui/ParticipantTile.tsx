@@ -7,6 +7,7 @@ import {
 } from '@livekit/components-react';
 import { type Participant, Track } from 'livekit-client';
 import { Maximize2, Mic, MicOff, Minimize2, User, Video, VideoOff } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 import { QualityBars } from './QualityBars';
 import { TileVolumeControl } from './TileVolumeControl';
@@ -38,6 +39,7 @@ export function ParticipantTile({
   pinned?: boolean;
   onTogglePin?: () => void;
 }) {
+  const { t } = useTranslation();
   // Subscribe once for both device getters, even when the tile shows a screen share.
   useParticipantTracks([Track.Source.Camera, Track.Source.Microphone], participant.identity);
   const { isCameraEnabled, isMicrophoneEnabled } = participant;
@@ -49,7 +51,10 @@ export function ParticipantTile({
   const isSpeaking = useIsSpeaking(participant);
   const stage = variant === 'stage';
   const iconClass = stage ? 'size-3.5 shrink-0' : 'size-3 shrink-0';
-  const pinLabel = `${pinned ? 'Свернуть' : 'Развернуть'} плитку: ${name}`;
+  const pinLabel = t(
+    pinned ? 'meeting.participant.unpin' : 'meeting.participant.pin',
+    { name },
+  );
 
   const videoFit =
     fit === 'cover'
@@ -103,12 +108,20 @@ export function ParticipantTile({
       <div className={chip}>
         <CameraIcon
           role="img"
-          aria-label={isCameraEnabled ? 'Камера включена' : 'Камера выключена'}
+          aria-label={
+            isCameraEnabled
+              ? t('meeting.participant.cameraOn')
+              : t('meeting.participant.cameraOff')
+          }
           className={iconClass}
         />
         <MicIcon
           role="img"
-          aria-label={isMicrophoneEnabled ? 'Микрофон включён' : 'Микрофон выключен'}
+          aria-label={
+            isMicrophoneEnabled
+              ? t('meeting.participant.micOn')
+              : t('meeting.participant.micOff')
+          }
           className={iconClass}
         />
         <QualityBars participant={participant} stage={stage} />

@@ -11,7 +11,6 @@ export interface ConnectionQualityPresentation {
   bars: number;
   filled: number;
   colorClass: string;
-  label: string;
 }
 
 const PRESENTATIONS: Record<
@@ -22,25 +21,21 @@ const PRESENTATIONS: Record<
     bars: 3,
     filled: 3,
     colorClass: 'fill-green-400',
-    label: 'Качество связи: отличное',
   },
   good: {
     bars: 3,
     filled: 2,
     colorClass: 'fill-green-400',
-    label: 'Качество связи: хорошее',
   },
   poor: {
     bars: 3,
     filled: 1,
     colorClass: 'fill-red-400',
-    label: 'Качество связи: плохое',
   },
   unknown: {
     bars: 3,
     filled: 0,
     colorClass: 'fill-white/30',
-    label: 'Качество связи: нет данных',
   },
 };
 
